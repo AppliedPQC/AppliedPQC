@@ -185,7 +185,7 @@ The isogeny bet is the mirror image of Classic McEliece's. Where McEliece sells 
 \end{remark}
 
 \paragraph{Status.}
-No isogeny-based scheme is a FIPS standard. SIKE, once a NIST fourth-round KEM candidate, was withdrawn after the 2022 break. SQIsign is under evaluation in the additional-signatures round as of writing, valued for its unmatched compactness but held back by performance and by the relative youth of its security foundations; whether it advances to standardization is undecided. CSIDH remains a research-grade proposal with contested parameters. The honest summary is that isogeny-based cryptography is the most promising \emph{small}-footprint post-quantum family and simultaneously the least mature -- a live research area rather than a settled toolbox.
+No isogeny-based scheme is a FIPS standard. SIKE, once a NIST fourth-round KEM candidate, was withdrawn after the 2022 break. SQIsign advanced to the third round of the additional-signatures process in May 2026~\cite{nistir8610}, valued for its unmatched compactness but held back by performance and by the relative youth of its security foundations; whether it advances to standardization is undecided. CSIDH remains a research-grade proposal with contested parameters. The honest summary is that isogeny-based cryptography is the most promising \emph{small}-footprint post-quantum family and simultaneously the least mature -- a live research area rather than a settled toolbox.
 
 \section{Pitfalls}
 
@@ -209,7 +209,7 @@ Isogeny-based cryptography is the fifth and youngest of the post-quantum familie
   \item its objects are \textbf{elliptic curves} over a finite field and the \textbf{isogenies} -- structure-preserving maps -- between them, organized into a \textbf{supersingular isogeny graph} that is a rapidly mixing expander;
   \item its hard problem is the \textbf{supersingular isogeny path problem} -- recover a secret path from its two endpoint curves -- which has no known subexponential attack, classical or quantum, and so yields the \textbf{smallest keys and signatures} of any family;
   \item \textbf{SIDH/SIKE}~\cite{jaodefeo2011} turned this into a Diffie--Hellman-style key exchange, reached NIST's fourth round, and was then \textbf{broken in polynomial time in 2022}~\cite{castryckdecru2023} -- not by solving the path problem, but by exploiting the auxiliary torsion-point images the protocol reveals;
-  \item what survives -- \textbf{CSIDH} for key exchange and \textbf{SQIsign}~\cite{sqisign2020} for the smallest signatures known -- avoids that leak, and SQIsign is a live candidate in NIST's additional-signatures round, though \textbf{no isogeny scheme is yet a FIPS standard}.
+  \item what survives -- \textbf{CSIDH} for key exchange and \textbf{SQIsign}~\cite{sqisign2020} for the smallest signatures known -- avoids that leak, and SQIsign is a third-round candidate in NIST's additional-signatures process, though \textbf{no isogeny scheme is yet a FIPS standard}.
 \end{itemize}
 
 The lesson of the SIDH break is not that isogenies failed -- the assumption at their core is intact -- but that a hard problem can be undermined by the information a protocol publishes around it. Combined with the family's compactness and its comparative youth, this places isogeny-based cryptography at the high-risk, high-reward end of the post-quantum portfolio: the smallest footprint available, resting on the least-settled ground.
