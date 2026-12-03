@@ -148,6 +148,8 @@ In a full implementation, the NTT (Chapter~\ref{ch:ntt}) is the technique used t
 
 At first glance, the additional algebraic structure might look dangerous. Maybe it makes the problem easier for an attacker. The security story is more subtle. RLWE is based on hardness in ideal lattices, not just general lattices~\cite{lpr2010}. This makes the security analysis more involved, but it is still believed to be strong enough for practical use.
 
+The worry about structure is not hypothetical. In November 2026 Anthropic reported a quantum algorithm, found with its AI model, that attacks certain Ring-LWE and Module-LWE problems in quasi-polynomial time: roughly $n^{\mathrm{poly}(k)\log n}$ for rank-$k$ modules over power-of-two cyclotomic rings of degree $n$, which is $n^{O(\log n)}$ when the rank is fixed~\cite{cirg2026}. A group of independent cryptographers who reviewed it found that the speed-up appears only as the ring degree $n$ grows, and that against ML-KEM-512 and ML-DSA-44 it costs far more than $2^{1000}$ quantum operations, much worse than the attacks already known~\cite{cirg2026}. Anthropic found no better classical attack on any mainstream lattice scheme, and no better quantum attack on unstructured lattices. Pure RLWE, a single ring element whose degree must grow to raise security, is exactly the shape the attack favours; Chapter~\ref{ch:mlwe} shows why the standards are not built that way.
+
 \section{Sage experiment: a toy RLWE-style setup}
 
 We can create a small ring and form the analog of an LWE sample.

@@ -190,7 +190,7 @@ print(t)
 把 $m$ 个样本作为 $A\in R_q^{m\times k}$ 的行堆叠起来，便得到矩阵形式 $(A,\ \mathbf{t}=A\mathbf{s}+\mathbf{e})$。\emph{搜索 MLWE} 是要恢复 $\mathbf{s}$；\emph{判定 MLWE} 是要区分 $(A,\,A\mathbf{s}+\mathbf{e})$ 与均匀的二元组 $(A,\,\mathbf{u})$。
 \end{definition}
 
-有两个特殊情形界定了这一定义的两端：$k=1$ 即为 RLWE（单个环元素），而 $n=1$ 且 $R_q=\mathbb{Z}_q$ 则还原为普通 LWE。模 LWE 在二者之间插值，并继承了与 LWE 同类的最坏情形困难性保证：在平均情形下求解它至少与\emph{模}格上的标准问题一样困难~\cite{langlois2015}。在 Kyber 中矩阵是方阵（$m=k$），从而得到紧凑形式
+有两个特殊情形界定了这一定义的两端：$k=1$ 即为 RLWE（单个环元素），而 $n=1$ 且 $R_q=\mathbb{Z}_q$ 则还原为普通 LWE。模 LWE 在二者之间插值，并继承了与 LWE 同类的最坏情形困难性保证：在平均情形下求解它至少与\emph{模}格上的标准问题一样困难~\cite{langlois2015}。这两个参数对安全性的作用并不等价。2026 年 11 月报告的针对结构化格的量子攻击随环的次数 $n$ 增大而加速，但 ML-KEM 和 ML-DSA 固定 $n=256$，通过增大秩 $k$ 来提高安全性，因此对它们最小的参数集，该攻击所需的量子运算远超 $2^{1000}$ 次~\cite{cirg2026}。审阅者仍建议在应用可承受的范围内选用最高的安全级别，并与基于不同数学基础的方案组成混合；包括 Anthropic 和 OpenAI 在内的八家公司也敦促尽快推进迁移~\cite{jointpqc2026}。在 Kyber 中矩阵是方阵（$m=k$），从而得到紧凑形式
 \[
 \mathbf{t} = A\mathbf{s} + \mathbf{e}, \qquad A\in R_q^{k\times k},\ \ \mathbf{s},\mathbf{e}\in R_q^{k}.
 \]
