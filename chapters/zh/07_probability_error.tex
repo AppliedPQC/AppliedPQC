@@ -117,7 +117,7 @@ CBD 足够重要——而且足够特定于 ML-KEM——值得单独成章：第
 
 本章的思路链条从最简单的随机性一直延伸到 ML-KEM 实际使用的分布：
 \[
-\text{Uniform} \;\longrightarrow\; \text{Gaussian} \;\longrightarrow\; \text{Discrete Gaussian} \;\longrightarrow\; \text{Centered Binomial Distribution (CBD)}.
+\text{均匀分布} \;\longrightarrow\; \text{高斯分布} \;\longrightarrow\; \text{离散高斯分布} \;\longrightarrow\; \text{中心二项分布（CBD）}.
 \]
 均匀噪声易于采样，但对于正确解密而言太“野”；（离散）高斯分布是大多数安全性证明背后在理论上方便的选择；CBD 则是 Kyber 实际采用的折中方案，仅由抛硬币结果之和构造而成。图~\ref{fig:noise-shapes}直接比较了这三种形状：均匀分布的直方图是平坦的，而离散高斯分布和 CBD($\eta=2$) 都已呈现出熟悉的钟形，集中在零附近。
 

@@ -18,7 +18,7 @@
 \]
 其中 $22=2\cdot5+3\cdot4$。这一下标条件 $i+j=k$ 就是普通的卷积规则。
 
-现在选取一个商模。
+现在选取一个模多项式。
 \begin{itemize}
   \item 在 $\mathbb{F}_q[x]/(x^n-1)$ 中，$x^n=1$。越过 $n-1$ 次而回绕的项以\emph{相同}的符号返回。这是循环卷积。
   \item 在 $\mathbb{F}_q[x]/(x^n+1)$ 中，$x^n=-1$。回绕的项以\emph{相反}的符号返回。这是负循环卷积。
@@ -136,7 +136,7 @@ $N$ 右上部分的符号就是这个实验与循环情形实验之间的全部�
 
 \subsection{循环情形的对照}
 
-看一看常规的循环矩阵情形也是有益的，只要标注正确即可。这个版本把矩阵和商模都改为 $x^4-1$：
+看一看常规的循环矩阵情形也是有益的，只要标注正确即可。这个版本把矩阵和模多项式都改为 $x^4-1$：
 
 \begin{lstlisting}[language=Python]
 C = Matrix(F, [[a[(i-j) % 4] for j in range(4)] for i in range(4)])
@@ -148,7 +148,7 @@ cyclic_ring_product = vector(F, (ac*sc).lift().list() + [0]*4)[:4]
 print(C * s == cyclic_ring_product)  # True
 \end{lstlisting}
 
-这两个实验是有意平行设计的。若改变域、输入向量或商模，就不再是在检验一个数学上的等价关系了。
+这两个实验是有意平行设计的。若改变域、输入向量或模多项式，就不再是在检验一个数学上的等价关系了。
 
 \section{NTT 加速的是什么}
 

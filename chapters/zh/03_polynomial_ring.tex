@@ -117,7 +117,7 @@ $\mathbb{F}[x]/(f)$ 是域当且仅当 $f$ 在 $\mathbb{F}$ 上不可约。若 $
 对 $n=2^k$，有 $x^n+1 = \Phi_{2n}(x)$，且它在 $\mathbb{Q}$ 上不可约。
 \end{proposition}
 
-于是 $\mathbb{Z}[x]/(x^n+1)$ 是分圆域 $\mathbb{Q}(\zeta_{2n})$ 的整数环——一个结构高度丰富、研究充分的对象，这也是它既能支持强安全性归约又能支持快速运算的深层原因。以 2 的幂次为模还使约简步骤的实现变得极其简单，下一节将说明这一点。
+于是 $\mathbb{Z}[x]/(x^n+1)$ 是分圆域 $\mathbb{Q}(\zeta_{2n})$ 的整数环——一个结构高度丰富、研究充分的对象，这也是它既能支持强安全性归约又能支持快速运算的深层原因。模一个次数为 2 的幂的多项式进行运算，还使约简步骤的实现变得极其简单，下一节将说明这一点。
 
 \subsection{负循环回绕}
 关系 $x^n=-1$ 对系数向量有非常具体的作用。乘以 $x$ 会把每个系数向右移动一个槽位，而原本会从顶端掉出去的系数则回绕到槽位 $0$，并且符号翻转。
@@ -175,22 +175,22 @@ c_k = \sum_{i+j=k} a_i b_j \;-\; \sum_{i+j=k+n} a_i b_j,
 \begin{proposition}[完全分裂]
 若 $2n \mid q-1$，则 $\mathbb{F}_q$ 含有 $2n$ 次本原单位根，$x^n+1$ 在 $\mathbb{F}_q$ 上分裂为 $n$ 个互不相同的一次因式，并且中国剩余定理给出环同构
 \[
-\mathbb{Z}_q[x]/(x^n+1) \;\cong\; \mathbb{F}_q \times \cdots \times \mathbb{F}_q \quad (n\text{ copies}).
+\mathbb{Z}_q[x]/(x^n+1) \;\cong\; \mathbb{F}_q \times \cdots \times \mathbb{F}_q \quad (n\text{ 个副本}).
 \]
 \end{proposition}
 
 在这一同构下，多项式乘法变成 $n$ 个标量的逐坐标乘法——一旦施加了该映射，这就是一个 $O(n)$ 的运算。映射本身及其逆由 NTT 以 $O(n\log n)$ 的代价计算（第~\ref{ch:ntt}~章）；这就是 NTT 存在的全部理由。
 
 \begin{remark}[Kyber 的部分分裂]
-Kyber 使用 $q=3329$ 和 $n=256$，而 $q-1 = 3328 = 2^8\cdot 13$。此时 $n=2^8$ 整除 $q-1$，但 $2n=2^9$ 不整除，因此 $\mathbb{F}_q$ 有 $256$ 次本原单位根，却没有 $512$ 次本原单位根。因而 $x^{256}+1$ 不能完全分裂；它分解为 $128$ 个不可约的\emph{二次式}，Kyber 的 NTT 把 $R_q$ 映射到 $\mathbb{F}_q[x]/(\text{quadratic})$ 的 $128$ 个副本，而不是 $256$ 个标量。原理完全相同——CRT 把一次乘法变为许多相互独立的小乘法——只是分块大小不同。
+Kyber 使用 $q=3329$ 和 $n=256$，而 $q-1 = 3328 = 2^8\cdot 13$。此时 $n=2^8$ 整除 $q-1$，但 $2n=2^9$ 不整除，因此 $\mathbb{F}_q$ 有 $256$ 次本原单位根，却没有 $512$ 次本原单位根。因而 $x^{256}+1$ 不能完全分裂；它分解为 $128$ 个不可约的\emph{二次式}，Kyber 的 NTT 把 $R_q$ 映射到 $\mathbb{F}_q[x]/(\text{二次式})$ 的 $128$ 个副本，而不是 $256$ 个标量。原理完全相同——CRT 把一次乘法变为许多相互独立的小乘法——只是分块大小不同。
 \end{remark}
 
 \section{RLWE：有结构的 LWE}
 有了这个环，从 LWE 过渡到 RLWE 只是换了一套字母表：
 \[
-\underbrace{A\mathbf{s}+\mathbf{e}=\mathbf{b}}_{\text{LWE, over } \mathbb{F}_q^n}
+\underbrace{A\mathbf{s}+\mathbf{e}=\mathbf{b}}_{\text{LWE，在 } \mathbb{F}_q^n \text{ 上}}
 \qquad\longrightarrow\qquad
-\underbrace{a(x)\,s(x)+e(x)=b(x)}_{\text{RLWE, over } R_q}.
+\underbrace{a(x)\,s(x)+e(x)=b(x)}_{\text{RLWE，在 } R_q \text{ 上}}.
 \]
 随机矩阵 $A$ 被有结构的多项式乘法所取代，因为一个多项式就编码了一个完整的负循环线性映射；秘密和误差也变成了多项式。相对于无结构的矩阵，这可以大幅减少存储，但并不存在与参数无关的“$n$ 倍”尺寸定理：比较结果取决于维数、样本数、模数、安全目标和编码方式。RLWE 的精确构造是第~\ref{ch:rlwe}~章的主题。
 
