@@ -5,17 +5,17 @@
 
 \section{什么是 Kyber？}
 
-\textbf{Kyber}——由 NIST 在 FIPS 203 中标准化为 \textbf{ML-KEM}~\cite{fips203,kyber2018}——是当今保护互联网大部分通信的密钥交换的后量子替代方案。它是一种\emph{密钥封装机制}（KEM）：双方借此在公开信道上建立共享秘密的协议，扮演的正是 Diffie--Hellman 和 RSA 密钥传输在前量子时代所扮演的角色。其困难性建立在模 LWE（第~\ref{ch:mlwe}~章）之上，即前几章所展开的 LWE 家族中的中间成员。
+\textbf{Kyber}（NIST 在 FIPS 203 中将其标准化为 \textbf{ML-KEM}~\cite{fips203,kyber2018}）是密钥交换的后量子替代方案；今天互联网的大部分通信，靠的正是密钥交换来保护。它是一种\emph{密钥封装机制}（KEM），即双方在公开信道上建立共享秘密的协议；在前量子时代，承担这一角色的是 Diffie--Hellman 和 RSA 密钥传输。它的困难性建立在模 LWE（第~\ref{ch:mlwe}~章）之上；在前几章展开的 LWE 家族中，模 LWE 居于中间。
 
-一个 KEM 由三个算法定义：
+KEM 由三个算法定义：
 
 \begin{itemize}
-  \item \textsc{KeyGen}\,$\to (ek, dk)$——生成一个公开的\emph{封装密钥} $ek$ 和一个秘密的\emph{解封装密钥} $dk$；
-  \item \textsc{Encaps}$(ek)\,\to (K, c)$——生成一个新的共享秘密 $K$，以及承载它的密文 $c$；
+  \item \textsc{KeyGen}\,$\to (ek, dk)$——生成公开的\emph{封装密钥} $ek$ 和秘密的\emph{解封装密钥} $dk$；
+  \item \textsc{Encaps}$(ek)\,\to (K, c)$——生成新的共享秘密 $K$，以及承载它的密文 $c$；
   \item \textsc{Decaps}$(dk, c)\,\to K$——从密文中恢复出同一个共享秘密 $K$。
 \end{itemize}
 
-关键在于，KEM 传输的是一个\emph{随机}秘密，而不是一条选定的消息。正是这一个设计选择，使得后续的 Fujisaki–Okamoto 变换能够把 Kyber 提升到抵抗主动的选择密文攻击者的安全性。
+关键在于，KEM 传输的是\emph{随机}秘密，而不是选定的消息。正是这个设计选择，让后面的 Fujisaki–Okamoto 变换得以提升 Kyber 的安全性，使其能够抵御主动的选择密文攻击者。
 
 \begin{figure}[H]
 \centering
@@ -30,13 +30,13 @@
   \draw[seqmsg] (8.6,0.8) -- node[above]{ciphertext $c$} (1.4,0.8);
   \node[seqresult] at (5,0.0) {Decaps$(dk,c)\to K$: both sides now share $K$};
 \end{tikzpicture}
-\caption{作为密钥封装机制的 Kyber。Alice 公布一个封装密钥；Bob 在该密钥下封装一个新的随机秘密 $K$，并只发送密文 $c$；Alice 用她的秘密钥对 $c$ 解封装，恢复出同一个 $K$。共享秘密 $K$ 本身从不在线路上传输。}
+\caption{Kyber 作为密钥封装机制。Alice 公布封装密钥；Bob 用该密钥封装一个新的随机秘密 $K$，只发送密文 $c$；Alice 用自己的秘密钥解封装 $c$，恢复出同一个 $K$。共享秘密 $K$ 本身从不在线路上传输。}
 \label{fig:kyber-kem}
 \end{figure}
 
 \section{各个组件，以及本书在何处构建它们}
 
-Kyber 并不是一个新的原语。它是对本书各处所展开的组件的精心组装，而本章是这些组件首次汇聚之处——以缩微的形式。有些组件已经在手（模 LWE 关系、环、NTT）；下面的玩具版仍对其余组件走了捷径，所引用的章节会完整地提供它们。
+Kyber 并不是新的原语，而是把本书各处展开的组件精心组装起来的结果；这些组件在本章首次汇聚，只不过是缩微版。有些组件已经到手（模 LWE 关系、环、NTT）；其余组件在下面的玩具版中仍用捷径代替，完整版本由所引用的章节提供。
 
 \begin{table}[H]
 \centering
@@ -52,15 +52,15 @@ Fujisaki–Okamoto 变换 & 将 CPA 安全性提升为 CCA 安全性 & 第~\ref{
 完整的 FIPS 203 流程 & KeyGen / Encaps / Decaps $+$ FO & 第~\ref{ch:fips203}~章 \\
 \bottomrule
 \end{tabular}
-\caption{Kyber 是由本书各处展开的组件组装而成的；本入门章展示其骨架，所引用的章节提供每个真实组件。}
+\caption{Kyber 由本书各处展开的组件组装而成；本入门章展示其骨架，每个真实组件由所引用的章节提供。}
 \label{tab:kyber-pieces}
 \end{table}
 
-三个标准化参数集 ML-KEM-512、ML-KEM-768 和 ML-KEM-1024 共用同一个环，但使用不同的参数元组：分别为 $k=2,3,4$，$\eta_1=3,2,2$，以及 $(d_u,d_v)=(10,4),(10,4),(11,5)$~\cite{fips203}。NIST 推荐 ML-KEM-768 作为默认参数集~\cite{nistir8547}；本章只保留一个精简的代数骨架。
+三个标准化参数集 ML-KEM-512、ML-KEM-768 和 ML-KEM-1024 共用同一个环，参数元组则各不相同：分别为 $k=2,3,4$，$\eta_1=3,2,2$，以及 $(d_u,d_v)=(10,4),(10,4),(11,5)$~\cite{fips203}。NIST 推荐以 ML-KEM-768 作为默认参数集~\cite{nistir8547}；本章只保留精简的代数骨架。
 
 \section{构建一个玩具版 Kyber}
 
-为了在接触具体机制之前先看清骨架，我们现在用大约一百行 SageMath 构建一个\emph{玩具版} Kyber——它小到可以手工检查每个对象。仅使用已经介绍过的数学，它就能生成公钥、加密一条消息并将其解密：
+为了在接触具体机制之前先看清骨架，我们现在用大约一百行 SageMath 构建一个\emph{玩具版} Kyber，它小到每个对象都可以手工检查。只用已经介绍过的数学，它就能生成公钥、加密消息并解密：
 
 \begin{figure}[H]
 \centering
@@ -73,11 +73,11 @@ Fujisaki–Okamoto 变换 & 将 CPA 安全性提升为 CCA 安全性 & 第~\ref{
   \draw[flowarrow] (enc) -- (dec) node[midway, above, font=\scriptsize] {$(u,v)$};
   \draw[flowarrow] (dec) -- (out);
 \end{tikzpicture}
-\caption{本章构建的玩具版流程：密钥生成产生公钥 $(A,t)$ 和秘密钥 $s$；加密把一个消息比特转换为密文 $(u,v)$；解密利用 $s$ 恢复该比特。这是公钥加密的\emph{核心}；图~\ref{fig:kyber-kem} 中的完整 KEM 正是在第~\ref{ch:fips203}~章中用 Fujisaki–Okamoto 变换把这一核心包装起来。}
+\caption{本章构建的玩具版流程：密钥生成产生公钥 $(A,t)$ 和秘密钥 $s$；加密把一个消息比特转换为密文 $(u,v)$；解密用 $s$ 恢复该比特。这是公钥加密的\emph{核心}；图~\ref{fig:kyber-kem} 中的完整 KEM，就是在第~\ref{ch:fips203}~章用 Fujisaki–Okamoto 变换包装这个核心得到的。}
 \label{fig:toy-mlkem-pipeline}
 \end{figure}
 
-这里的目标不是重现完整的 FIPS 203 标准，而是清晰地揭示其数学骨架。所有内容都在 SageMath 中用大约一百行代码运行，从而使结构保持清晰可见。
+这里的目标不是重现完整的 FIPS 203 标准，而是把它的数学骨架清楚地展示出来。全部内容在 SageMath 中只用大约一百行代码，因此结构始终清晰可见。
 
 \section{玩具版中采用的简化}
 
@@ -108,7 +108,7 @@ FO 变换 & 省略 \\
 \end{tabular}
 \end{table}
 
-尽管这些简化幅度很大，数学骨架依然相同。对于模维数，我们也把 $k$ 从 $2,3,4$ 缩减为 $k=2$，以便手工检查各个对象。
+这些简化幅度虽大，数学骨架却没有变。模维数方面，我们也把 $k$ 从 $2,3,4$ 缩减为 $k=2$，以便手工检查各个对象。
 
 \begin{lstlisting}[language=Python]
 from random import randint
@@ -120,7 +120,7 @@ k = 2
 
 \section{建立环}
 
-我们定义一个模 $x^8+1$ 的多项式环。此后构建的每个对象都位于这个商环 $R_q$ 中。
+我们定义模 $x^8+1$ 的多项式环。此后构建的所有对象都位于这个商环 $R_q$ 中。
 
 \begin{lstlisting}[language=Python]
 R.<x> = PolynomialRing(GF(q))
@@ -135,11 +135,11 @@ print(b)
 print(a*b)
 \end{lstlisting}
 
-由于商关系，最高次数应始终低于 $8$。
+受商关系约束，最高次数应始终低于 $8$。
 
 \section{构建模：多项式的向量与矩阵}
 
-对于 Kyber512，模维数为 $k=2$。这意味着秘密不是一个多项式，而是由 $k$ 个多项式组成的向量，公开矩阵 $A$ 是一个由多项式组成的 $k \times k$ 矩阵。
+Kyber512 的模维数为 $k=2$。也就是说，秘密不是单个多项式，而是由 $k$ 个多项式组成的向量；公开矩阵 $A$ 则是以多项式为元素的 $k \times k$ 矩阵。
 
 \begin{lstlisting}[language=Python]
 def rand_poly():
@@ -152,11 +152,11 @@ def rand_matrix():
     return Matrix(Rq, k, k, [rand_poly() for _ in range(k*k)])
 \end{lstlisting}
 
-多项式向量已经是迈向模观点的第一步，而矩阵则是出现在类 Kyber 构造中的对象。
+多项式向量已经迈出了通往模观点的第一步；而这种矩阵，正是类 Kyber 构造中出现的对象。
 
 \section{生成小噪声}
 
-在真实的 Kyber 中，噪声从中心二项分布（CBD）中采样，这是后面某一章的主题。对于玩具版，我们只使用取值于 $\{-1,0,1\}$ 的小系数。
+真实的 Kyber 从中心二项分布（CBD）中采样噪声，这是后面一章的主题。玩具版则只使用取值于 $\{-1,0,1\}$ 的小系数。
 
 \begin{lstlisting}[language=Python]
 def small_poly():
@@ -170,7 +170,7 @@ def small_vector():
     return vector(Rq, [small_poly() for _ in range(k)])
 \end{lstlisting}
 
-因此多项式的系数是诸如 $0$、$1$ 或 $16$（它在 $\mathbb{F}_{17}$ 中表示 $-1$）这样的小值。这会产生小的误差，适合教学使用。
+因此多项式的系数都是小值，例如 $0$、$1$ 或 $16$（它在 $\mathbb{F}_{17}$ 中表示 $-1$）。这样产生的误差很小，适合教学。
 
 \section{密钥生成}
 
@@ -179,7 +179,7 @@ def small_vector():
 \mathbf{t}=A\mathbf{s}+\mathbf{e}.
 \]
 
-我们按如下方式实现它。
+实现如下。
 
 \begin{lstlisting}[language=Python]
 def keygen():
@@ -208,7 +208,7 @@ def keygen():
 
 \section{验证密钥生成过程}
 
-我们可以打印矩阵及所得的公开值，以检查其形状和类型是否符合预期。
+我们可以打印矩阵和由此得到的公开值，检查它们的形状和类型是否符合预期。
 
 \begin{lstlisting}[language=Python]
 (pk, sk) = keygen()
@@ -221,11 +221,11 @@ print("\nPublic:")
 print(t)
 \end{lstlisting}
 
-这看起来已经与 Kyber 中使用的数学对象非常接近了。
+这已经很像 Kyber 中使用的数学对象了。
 
 \section{编码一个消息比特}
 
-在玩具版中，消息被简化为单个比特。在真实方案中，消息编码要微妙得多；这里我们只是把一个比特映射为零，或映射为模数范围中间附近的一个值。
+玩具版把消息简化为单个比特。真实方案的消息编码要微妙得多；这里我们只是把比特映射为零，或映射为模数范围中间附近的某个值。
 
 \begin{lstlisting}[language=Python]
 def encode_bit(bit):
@@ -235,11 +235,11 @@ def encode_bit(bit):
         return Rq(q // 2)
 \end{lstlisting}
 
-这足以演示把一个比特隐藏在带噪声线性方程中的基本思想。
+这足以演示基本思想：把一个比特藏进带噪声的线性方程。
 
 \section{加密}
 
-为了加密一个消息比特，我们采样一个随机向量 $r$ 和两个噪声项 $e_1,e_2$。核心方程为
+加密消息比特时，我们采样随机向量 $r$ 和两个噪声项 $e_1,e_2$。核心方程为
 \[
 u = A^T r + e_1,
 \]
@@ -276,7 +276,7 @@ def encrypt(pk, bit):
 
 \section{解密}
 
-解密步骤使用秘密钥 $s$。其主要思想是：在代数展开过程中，涉及 $A$ 和 $s$ 的项相互抵消，只留下少量噪声和编码后的消息。
+解密要用到秘密钥 $s$。主要思想是：在代数展开的过程中，涉及 $A$ 和 $s$ 的项相互抵消，只剩下少量噪声和编码后的消息。
 
 \begin{lstlisting}[language=Python]
 def decrypt(sk, cipher):
@@ -285,7 +285,7 @@ def decrypt(sk, cipher):
     return value
 \end{lstlisting}
 
-我们通过比较到两个编码中心 $0$ 和 $\lfloor q/2\rfloor$ 的循环距离来恢复比特。特别地，域元素 $16$ 表示 $-1$，必须被识别为接近编码后的零，而不是消息为一的值。
+恢复比特的方法是比较它到两个编码中心 $0$ 和 $\lfloor q/2\rfloor$ 的循环距离。特别是，域元素 $16$ 表示 $-1$，必须判为接近编码后的零，而不能当作消息为一的值。
 
 \begin{lstlisting}[language=Python]
 def recover_bit(value):
@@ -310,7 +310,7 @@ def recover_bit(value):
 
 \section{整合所有部分}
 
-一次完整的玩具版运行如下所示。
+玩具版的一次完整运行如下。
 
 \begin{lstlisting}[language=Python]
 # Key generation
@@ -326,25 +326,25 @@ print("decrypted value =", value)
 print("recovered bit =", recover_bit(value))
 \end{lstlisting}
 
-由于噪声被刻意保持得很小，在许多次运行中它都会返回正确的比特。
+由于刻意把噪声控制得很小，它在许多次运行中都会返回正确的比特。
 
 \section{为什么抵消能够成立}
 
-重要的代数思想是，公钥满足
+关键的代数思想在于：公钥满足
 \[
 \mathbf{t} = A\mathbf{s}+\mathbf{e},
 \]
-因此在解密时计算
+因此解密时计算的是
 \[
 \mathbf{v} - \mathbf{s}^T\mathbf{u}.
 \]
-展开之后，涉及 $A$ 和 $s$ 的项相互抵消，只留下一个小的误差项和消息。这就是类 Kyber 构造的核心。
+展开之后，涉及 $A$ 和 $s$ 的项相互抵消，只剩下很小的误差项和消息。这就是类 Kyber 构造的核心。
 
 \section{为什么该方案有时会失败}
 
-这个玩具版构造仍然可能频繁失败，因为 $q=17$ 非常小，而且累积误差并不像 ML-KEM 中那样受到约束。它演示的是抵消与循环译码，而不是一个可靠的加密方案。在真实的 ML-KEM 中，参数经过调校，使解密失败概率极小。
+这个玩具版构造仍然可能频繁失败：$q=17$ 非常小，累积误差也不像 ML-KEM 中那样有界。它演示的是抵消与循环译码，并不是可靠的加密方案。真实 ML-KEM 的参数经过调校，解密失败概率极小。
 
-一个简单的实验是把噪声生成器从
+可以做一个简单的实验：把噪声生成器从
 
 \begin{lstlisting}[language=Python]
 randint(-1, 1)
@@ -362,11 +362,11 @@ randint(-2, 2)
 randint(-5, 5)
 \end{lstlisting}
 
-并观察到解密错误变得频繁得多。这直接说明了噪声参数的作用，也预示了为什么真实的 ML-KEM 要如此仔细地控制其噪声分布。
+然后观察解密错误如何变得频繁得多。这直接说明了噪声参数的作用，也预示了真实的 ML-KEM 为什么要如此仔细地控制噪声分布。
 
 \section{与真实 Kyber 相比还缺少什么？}
 
-这个玩具版实现已经抓住了 ML-KEM 的数学骨架。然而，它离完整的标准仍相去甚远。以下组件尚未出现：
+这个玩具版实现已经抓住了 ML-KEM 的数学骨架。不过，它离完整的标准还很远，下列组件都还没有出现：
 
 \begin{itemize}
     \item CBD 采样，
@@ -382,8 +382,8 @@ randint(-5, 5)
 
 \section{小结}
 
-这个玩具版实现以紧凑的形式抓住了 Kyber 的核心思想。从模 LWE 关系出发，密钥生成构造 $\mathbf{t}=A\mathbf{s}+\mathbf{e}$；加密构造 $\mathbf{u}=A^{T}\mathbf{r}+\mathbf{e}_1$ 和 $v=\mathbf{t}^{T}\mathbf{r}+e_2+m$；解密计算 $v-\mathbf{s}^{T}\mathbf{u}$，并从所得的小的带噪声值中恢复消息。
+这个玩具版实现以紧凑的形式抓住了 Kyber 的核心思想。从模 LWE 关系出发，密钥生成构造 $\mathbf{t}=A\mathbf{s}+\mathbf{e}$；加密构造 $\mathbf{u}=A^{T}\mathbf{r}+\mathbf{e}_1$ 和 $v=\mathbf{t}^{T}\mathbf{r}+e_2+m$；解密计算 $v-\mathbf{s}^{T}\mathbf{u}$，得到一个带噪声的小值，再从中恢复消息。
 
-最重要的教训是，Kyber 并不是一个全新的原语。它是我们在全书中一直研究的同一带噪声线性结构经过精心工程化的版本。接下来的几章将替换剩余的捷径：真实的 CBD 噪声采样（第~\ref{ch:cbd}~章），然后是完整的 FIPS 203 实现——密钥生成、封装、解封装以及 Fujisaki–Okamoto 变换——见第~\ref{ch:fips203}~章。
+最重要的收获是：Kyber 并不是全新的原语，而是对全书一直在研究的那种带噪声线性结构的精心工程化。接下来的几章将替换剩余的捷径：先是真实的 CBD 噪声采样（第~\ref{ch:cbd}~章），然后是第~\ref{ch:fips203}~章中完整的 FIPS 203 实现——密钥生成、封装、解封装以及 Fujisaki–Okamoto 变换。
 
 \printbibliography[heading=chapterrefs]

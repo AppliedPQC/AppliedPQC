@@ -3,7 +3,7 @@
 \label{ch:sagemath}
 
 \section{本章为何重要}
-本章并不打算孤立地讲授 SageMath。它的目的是为后量子密码搭建一个小型实验室。后面关于 LWE、RLWE、Kyber、Dilithium、McEliece 以及格攻击的各章，都依赖于本章所介绍的对象。
+本章无意孤立地讲授 SageMath，而是要为后量子密码搭建一个小型实验室。后面讨论 LWE、RLWE、Kyber、Dilithium、McEliece 和格攻击的各章，都要用到本章介绍的对象。
 
 \section{学习目标}
 学完本章后，你应当能够：
@@ -15,7 +15,7 @@
   \item 运行一些小实验，为后面的密码构造做铺垫。
 \end{itemize}
 
-本书后面用到的每一个代数对象，都是少数几种数系的特化。在开始用 Sage 逐一构建之前，图~\ref{fig:number-systems}先给出这幅全景图。
+本书后面用到的代数对象，无一不是少数几种数系的特化。在用 Sage 逐一构建它们之前，先用图~\ref{fig:number-systems}给出全景。
 
 \begin{figure}[H]
 \centering
@@ -32,26 +32,26 @@
   \draw[flowarrow] (gf) -- (vecs);
   \draw[flowarrow] (gf) -- (rq);
 \end{tikzpicture}
-\caption{本书所依托的代数对象全景图。普通整数 $\mathbb{Z}$ 可扩展为分数 $\mathbb{Q}$，以及用于数值推理和傅里叶式推理的 $\mathbb{R}/\mathbb{C}$；但密码学真正用来计算的对象是有限域 $\mathrm{GF}(q)$，它由 $\mathbb{Z}$ 模素数 $q$ 约简得到。后面各章中的一切——用于 LWE 的向量和矩阵，以及用于 RLWE 和 Kyber 的商环 $R_q$——都建立在 $\mathrm{GF}(q)$ 之上。}
+\caption{本书依托的代数对象全景。普通整数 $\mathbb{Z}$ 可以扩展为分数 $\mathbb{Q}$，也可以扩展为 $\mathbb{R}/\mathbb{C}$，用于数值推理和傅里叶式推理；但密码学真正拿来计算的是有限域 $\mathrm{GF}(q)$，即把 $\mathbb{Z}$ 模素数 $q$ 约简所得。后面各章的一切——LWE 用到的向量和矩阵，RLWE 和 Kyber 用到的商环 $R_q$——都建立在 $\mathrm{GF}(q)$ 之上。}
 \label{fig:number-systems}
 \end{figure}
 
 \section{安装 SageMath}
 
 \subsection{方式 0：什么都不装}
-本书中的每段代码清单都可以在浏览器中通过
-\href{\playgroundurl}{appliedpqc.io/playground.html} 运行，后台使用免费的 SageMath Cell
-服务。无需安装任何东西，而且每段清单在载入时，其所在章节中更早的清单都已运行完毕，因此任何代码片段都可以单独尝试。浏览器唯一做不到的是最慢的那些工作——Falcon 密钥生成，以及在 SLH-DSA \texttt{s} 参数集下签名——这些需要本地安装的 Sage。
+本书的每段代码清单都可以在浏览器中运行，地址是
+\href{\playgroundurl}{appliedpqc.io/playground.html}，由免费的 SageMath Cell
+服务执行。这种方式什么都不用安装；而且载入每段清单时，同一章中排在它前面的清单都已运行完毕，因此任何代码片段都可以单独试运行。浏览器唯一做不到的是最慢的那部分工作——Falcon 密钥生成，以及 SLH-DSA \texttt{s} 参数集下的签名——这些需要在本地安装 Sage。
 
 \subsection{方式 1：conda-forge}
-这是在任何平台上最快捷的本地安装方式，也能获得最新的发行版：
+这是各平台上最快捷的本地安装方式，装到的也是最新发行版：
 
 \begin{lstlisting}[language=bash]
 conda create -n sage -c conda-forge sage
 conda activate sage
 \end{lstlisting}
 
-该软件包名为 \texttt{sage}。注意 conda-forge 上并没有 \texttt{sagemath-standard} 这个软件包，尽管一些较旧的说明中出现过这个名字。
+该软件包名为 \texttt{sage}。注意，conda-forge 上没有 \texttt{sagemath-standard} 这个软件包，虽然一些较旧的安装说明里出现过这个名字。
 
 \subsection{方式 2：Docker}
 为保持宿主系统干净，可以从容器启动 SageMath：
@@ -60,7 +60,7 @@ conda activate sage
 docker run -it sagemath/sagemath sage
 \end{lstlisting}
 
-shell 启动后，即可直接输入 Sage 命令。若要运行脚本而非交互式工作，需覆盖镜像的入口点，并挂载一个\emph{可写}目录——Sage 会在每个源文件旁边写入一个预解析后的 \texttt{.sage.py} 文件：
+shell 启动后即可直接输入 Sage 命令。如果要运行脚本而不是交互式使用，需要覆盖镜像的入口点，并挂载\emph{可写}目录——Sage 会在每个源文件旁边写入预解析生成的 \texttt{.sage.py} 文件：
 
 \begin{lstlisting}[language=bash]
 docker run --rm --entrypoint bash -v "$PWD:/home/sage/work" \
@@ -80,16 +80,16 @@ sudo apt install sagemath
 brew install --cask sage
 \end{lstlisting}
 
-在 Windows 上，先安装 WSL2，然后在 Linux 环境中使用 conda-forge 或 \texttt{apt}。Debian 和 Ubuntu 目前提供的是 Sage 9.5，与 conda-forge 相比落后不少；本书中的一切内容在 9.5 或更新版本上均可运行。
+在 Windows 上，先安装 WSL2，然后在 Linux 环境中使用 conda-forge 或 \texttt{apt}。Debian 和 Ubuntu 目前提供的是 Sage 9.5，比 conda-forge 落后不少；本书的全部内容在 9.5 及更新版本上都能运行。
 
 \subsection{笔记本工作流}
-对于实验和探索性工作，笔记本界面往往最为方便：
+做实验和探索性工作时，笔记本界面往往最方便：
 
 \begin{lstlisting}[language=bash]
 sage -n jupyter
 \end{lstlisting}
 
-然后在浏览器中打开所显示的本地 URL。
+然后在浏览器中打开显示出来的本地 URL。
 
 \section{SageMath 与 Python}
 SageMath 构建在 Python 之上，但增加了更丰富的数学类型和对象。普通的 Python 整数与 Sage 整数并不是同一种东西。
@@ -100,7 +100,7 @@ b = 4
 a + b
 \end{lstlisting}
 
-在 Python 中，结果是一个普通整数。而在 Sage 中，对应的对象可能带有代数含义。
+在 Python 中，结果是普通整数；而在 Sage 中，对应的对象可能带有代数含义。
 
 \begin{lstlisting}[language=Python]
 a = Integer(3)
@@ -114,13 +114,13 @@ a + b
 type(a)
 \end{lstlisting}
 
-这在密码学中很重要，因为符号 $3$ 在一种语境下可能表示普通整数，在另一种语境下却可能表示域元素。例如，$3 \in \mathrm{GF}(7)$ 与 $\mathbb{Z}$ 中的整数 $3$ 并不是同一个对象。
+这一点在密码学中很重要：同一个符号 $3$，在一种语境下可能表示普通整数，在另一种语境下却可能表示域元素。例如，$3 \in \mathrm{GF}(7)$ 与 $\mathbb{Z}$ 中的整数 $3$ 并不是同一个对象。
 
 \section{基本数系}
-SageMath 提供了若干标准的数系，它们在后面的密码学工作中很有用。
+SageMath 提供了若干标准数系，在后面的密码学工作中都很有用。
 
 \subsection{整数 $\mathbb{Z}$}
-整数环以 \texttt{ZZ} 的形式提供。
+整数环在 Sage 中记作 \texttt{ZZ}。
 
 \begin{lstlisting}[language=Python]
 ZZ
@@ -141,19 +141,19 @@ b = ZZ(3)
 a + b
 \end{lstlisting}
 
-除法的处理比 Python 中更加审慎，因为 Sage 会尽可能保持符号运算和精确运算：
+Sage 处理除法比 Python 更审慎，因为它会尽可能保持符号运算和精确运算：
 
 \begin{lstlisting}[language=Python]
 10/3
 \end{lstlisting}
 
-结果是有理数 $\frac{10}{3}$。整数除法可以通过下式进行：
+结果是有理数 $\frac{10}{3}$。整数除法写作：
 
 \begin{lstlisting}[language=Python]
 10//3
 \end{lstlisting}
 
-模运算则通过下式进行：
+模运算则写作：
 
 \begin{lstlisting}[language=Python]
 10 % 3
@@ -185,16 +185,16 @@ RR(sqrt(2))
 CC(1 + 2*I)
 \end{lstlisting}
 
-在后面讨论数值方法、傅里叶式变换以及相关的实现思路时，这些数域将变得重要起来。
+后面讨论数值方法、傅里叶式变换和相关的实现思路时，就会用到这些数域。
 
 \section{有限域}
-有限域是现代密码学中最重要的结构之一。有限域通常记作 $\mathrm{GF}(q)$ 或 $\mathbb{F}_q$。在用它们进行计算之前，我们先给出精确的定义；它们是本书中每一种构造的基础。
+有限域是现代密码学中最重要的结构之一，通常记作 $\mathrm{GF}(q)$ 或 $\mathbb{F}_q$。在用它们计算之前，我们先给出精确的定义；本书的每一种构造都以它们为基础。
 
 \begin{definition}[域]
-\emph{域}是一个带有加法和乘法的集合 $\mathbb{F}$，使得 $(\mathbb{F},+)$ 与 $(\mathbb{F}\setminus\{0\},\cdot)$ 都是阿贝尔群（单位元分别为 $0$ 和 $1$），并且乘法对加法满足分配律。具体地说：可以做加法、减法、乘法，并且可以除以任何非零元素。
+\emph{域}是一个带有加法和乘法的集合 $\mathbb{F}$，使得 $(\mathbb{F},+)$ 与 $(\mathbb{F}\setminus\{0\},\cdot)$ 都是阿贝尔群（单位元分别为 $0$ 和 $1$），并且乘法对加法满足分配律。具体地说：在域中可以做加法、减法和乘法，也可以除以任何非零元素。
 \end{definition}
 
-\emph{有限}域就是只有有限个元素的域。有限域的存在性已被完全分类。
+\emph{有限}域就是只有有限个元素的域。哪些有限域存在，已经有了完整的分类。
 
 \begin{theorem}[有限域的分类]
 阶为 $q$ 的有限域存在，当且仅当 $q=p^m$ 是某个素数 $p$ 的幂；此时它在同构意义下唯一，记作 $\mathbb{F}_q$ 或 $\mathrm{GF}(q)$。当 $m=1$ 时，它就是模 $p$ 的整数，
@@ -204,7 +204,7 @@ CC(1 + 2*I)
 其算术运算均模 $p$ 约简。
 \end{theorem}
 
-本书中几乎所有的模数都是素数，因此可以采用最简洁的图景：$\mathbb{F}_q$ 就是模 $q$ 的“时钟算术”，并且在其中还可以做除法。这种域结构使得高斯消元等工具在需要时可以使用。然而，这并不是 ML-KEM 或 ML-DSA 密钥生成能够成立的原因：这些算法是对秘密值和公开值进行采样，而非求解一个随机线性方程组。它们的素数模数是出于若干相互关联的原因而选定的，包括代数结构、NTT 兼容性、噪声分布、正确性、安全性以及实现效率。
+本书中的模数几乎都是素数，因此可以用最简洁的图景来理解：$\mathbb{F}_q$ 就是模 $q$ 的“时钟算术”，而且其中还能做除法。有了这种域结构，需要时就可以使用高斯消元等工具。不过，ML-KEM 和 ML-DSA 的密钥生成之所以可行，并不是因为这一点：这些算法采样秘密值和公开值，而不是求解随机线性方程组。它们选用素数模数，是出于若干相互关联的考虑，包括代数结构、NTT 兼容性、噪声分布、正确性、安全性和实现效率。
 
 \subsection{创建有限域}
 例如，含有七个元素的域为：
@@ -214,14 +214,14 @@ F = GF(7)
 F
 \end{lstlisting}
 
-通过将值强制转换到域中来创建元素：
+把值强制转换到域中，就得到域元素：
 
 \begin{lstlisting}[language=Python]
 a = F(3)
 a
 \end{lstlisting}
 
-算术运算是模该素数进行的：
+算术运算模这个素数进行：
 
 \begin{lstlisting}[language=Python]
 a = F(6)
@@ -240,7 +240,7 @@ a.inverse()
 
 由于 $3 \cdot 5 = 15 \equiv 1 \pmod{7}$，逆元为 $5$。
 
-在底层，\texttt{a.inverse()} 并不会遍历所有域元素进行搜索；它运行的是扩展欧几里得算法，该算法在计算 $\gcd(a,q)$ 的同时追踪 Bézout 恒等式 $as+tq=\gcd(a,q)$ 中的系数，因此当 $\gcd(a,q)=1$ 时，系数 $s$ 恰好就是 $a^{-1} \bmod q$。
+在底层，\texttt{a.inverse()} 并不会逐个搜索所有域元素，而是运行扩展欧几里得算法：它在计算 $\gcd(a,q)$ 的同时，记录 Bézout 恒等式 $as+tq=\gcd(a,q)$ 中的系数；这样，当 $\gcd(a,q)=1$ 时，系数 $s$ 恰好就是 $a^{-1} \bmod q$。
 
 \begin{algorithm}[H]
 \caption{求模逆元的扩展欧几里得算法}
@@ -274,23 +274,23 @@ A
 A.inverse()
 \end{lstlisting}
 
-并且可以验证得到单位矩阵：
+还可以验证乘积是单位矩阵：
 
 \begin{lstlisting}[language=Python]
 A * A.inverse()
 \end{lstlisting}
 
-这正是诸如 $A s + e = b$ 这类方程背后的代数背景，它们将在后面学习 LWE 时出现。
+后面学习 LWE 时会遇到 $A s + e = b$ 这类方程，其背后正是这样的代数背景。
 
 \section{向量与矩阵}
-向量便于表示秘密值和噪声项。
+用向量表示秘密值和噪声项很方便。
 
 \begin{lstlisting}[language=Python]
 v = vector(F, [1, 2])
 v
 \end{lstlisting}
 
-于是矩阵与向量的乘法就很直接了：
+矩阵与向量相乘也就很直接：
 
 \begin{lstlisting}[language=Python]
 A * v
@@ -299,7 +299,7 @@ A * v
 输出为 \texttt{(5, 4)}。该向量的长度为 $2$，与 $A$ 的两列相匹配；矩阵与向量相乘时维数必须一致。
 
 \section{多项式环}
-多项式环对于格问题的环版本至关重要，尤其是 RLWE 及相关构造。
+格问题的环版本离不开多项式环，RLWE 及相关构造尤其如此。
 
 \subsection{构建多项式环}
 
@@ -323,13 +323,13 @@ f * f
 \end{lstlisting}
 
 \subsection{商环}
-商环是通过施加一个多项式关系来构造的。例如：
+施加一个多项式关系，就得到商环。例如：
 
 \begin{lstlisting}[language=Python]
 S.<x> = QuotientRing(R, R.ideal(x^3 + 1))
 \end{lstlisting}
 
-在这个商环中，关系 $x^3 = -1$ 成立。这一思想与 Kyber 中使用的环结构密切相关，在那里人们常常在如下形式的环中进行运算：
+在这个商环中，关系 $x^3 = -1$ 成立。这一思想与 Kyber 所用的环结构密切相关；Kyber 中的运算通常在如下形式的环中进行：
 
 \[
 R_q = \mathbb{Z}_q[x]/(x^{256}+1).
@@ -374,6 +374,6 @@ b
 \end{enumerate}
 
 \section{与后续章节的联系}
-下一章\emph{线性代数基础}将深化格问题所需的线性代数视角。之后，多项式视角将在\emph{多项式环}一章中得到更充分的展开。这两章为 LWE、RLWE，并最终为 Kyber 和 Dilithium 奠定基础。
+下一章\emph{线性代数基础}将深入讨论格问题所需的线性代数视角；之后，\emph{多项式环}一章会更充分地展开多项式视角。这两章为 LWE、RLWE 以及最终的 Kyber 和 Dilithium 打下基础。
 
 \printbibliography[heading=chapterrefs]
