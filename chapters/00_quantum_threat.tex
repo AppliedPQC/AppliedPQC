@@ -193,12 +193,12 @@ created today must survive until year $x$; so if $x + y$ exceeds $z$, some secre
 is still live at the moment the attacker acquires the capability. Note what the
 inequality does \emph{not} require: no term needs to be known accurately, and $z$
 in particular is unknowable. It is enough that $x + y$ be large, because then the
-inequality is violated for a wide range of plausible $z$.
+inequality holds for a wide range of plausible $z$.
 
 \begin{example}[The shape of the problem]
 For a medical record that must stay confidential for 50 years in an organization
 whose migration will take 5, we have $x + y = 55$. No serious estimate of $z$ is
-anywhere near 55 years, so the inequality is violated and the migration is
+anywhere near 55 years, so the inequality holds and the migration is
 already late --- regardless of how the argument about quantum timelines is
 settled. For a TLS session key with a shelf life of seconds, $x + y \approx y$
 and the calculation turns entirely on how fast the organization can move.

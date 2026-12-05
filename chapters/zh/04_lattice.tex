@@ -3,7 +3,7 @@
 \label{ch:lattice}
 
 \section{本章为何重要}
-本章是整门课程中最重要的章节之一。如果说前面几章介绍了向量、矩阵和多项式环，那么本章要解释的是使后量子密码成为可能的那个几何对象：格（lattice）。格是 LWE、RLWE、Kyber、Dilithium 以及许多其他现代构造背后的核心结构。
+本章是整门课程中最重要的章节之一。如果说前面几章介绍了向量、矩阵和多项式环，那么本章要讲的，就是让后量子密码成为可能的几何对象：格（lattice）。LWE、RLWE、Kyber、Dilithium 以及许多其他现代构造，背后的核心结构都是格。
 
 \section{学习目标}
 读完本章后，你应当能够：
@@ -11,14 +11,14 @@
 \begin{itemize}
   \item 解释什么是格；
   \item 区分格与向量空间；
-  \item 理解为什么一个格可以有许多不同的基；
+  \item 理解为什么同一个格可以有许多不同的基；
   \item 理解好基与坏基之间的区别；
   \item 体会为什么 SVP 和 CVP 这类问题是困难的；
   \item 看出格问题与 LWE 之间的联系。
 \end{itemize}
 
 \section{从二维开始}
-我们不直接跳入高维理论，而是从一个简单的二维例子开始。设
+我们先不急于进入高维理论，而是从一个简单的二维例子讲起。设
 
 \[
 b_1 = \begin{pmatrix}2\\1\end{pmatrix}, \qquad b_2 = \begin{pmatrix}1\\3\end{pmatrix}.
@@ -30,7 +30,7 @@ b_1 = \begin{pmatrix}2\\1\end{pmatrix}, \qquad b_2 = \begin{pmatrix}1\\3\end{pma
 v = x b_1 + y b_2, \qquad x,y \in \mathbb{Z}.
 \]
 
-如果取许多这样的组合，所得的点会在平面上构成一个由离散点组成的无限规则图案。这个集合称为格。
+取许多这样的组合，所得的点会在平面上构成无限延伸、规则排列的离散点阵。这个集合称为格。
 
 \begin{figure}[H]
 \centering
@@ -49,7 +49,7 @@ v = x b_1 + y b_2, \qquad x,y \in \mathbb{Z}.
   \draw[basisvec] (0,0) -- (2,1) node[midway, below right, font=\scriptsize] {$b_1$};
   \draw[altvec] (0,0) -- (1,3) node[midway, above left, font=\scriptsize] {$b_2$};
 \end{tikzpicture}
-\caption{由 $b_1=(2,1)$ 与 $b_2=(1,3)$ 的所有整数组合 $xb_1+yb_2$ 生成的格 $L(b_1,b_2)$。阴影平行四边形是由该基张成的基本区域。}
+\caption{格 $L(b_1,b_2)$，由 $b_1=(2,1)$ 与 $b_2=(1,3)$ 的所有整数组合 $xb_1+yb_2$ 生成。阴影平行四边形是这组基张成的基本区域。}
 \label{fig:lattice-basic}
 \end{figure}
 
@@ -65,7 +65,7 @@ for i in range(-5, 6):
 points[:10]
 \end{lstlisting}
 
-输出是一个格点列表。重要的观察是：这些格点以非常规则、离散的方式排列。
+输出是一列格点。值得注意的是，这些格点的排列非常规则，而且是离散的。
 
 \section{形式化定义}
 形式地说，若 $b_1, \ldots, b_n$ 是线性无关的向量，则集合
@@ -76,9 +76,9 @@ L(B) = \left\{ \sum_{i=1}^{n} z_i b_i \;:\; z_i \in \mathbb{Z} \right\}
 
 称为由基 $B = \{b_1, \ldots, b_n\}$ 生成的格。
 
-与向量空间的关键区别在于：系数被限制为整数，而不是任意实数。
+与向量空间的关键区别在于：系数只能取整数，而不是任意实数。
 
-这个定义可以直接执行：在有界区域内枚举一个格，恰好就是对整数系数向量做有界搜索。
+这个定义可以直接写成程序：在有界区域内枚举格点，正是对整数系数向量做有界搜索。
 
 \begin{algorithm}[H]
 \caption{有界格点枚举}
@@ -104,7 +104,7 @@ L(B) = \left\{ \sum_{i=1}^{n} z_i b_i \;:\; z_i \in \mathbb{Z} \right\}
 0.13 b_1 + 2.78 b_2
 \]
 
-是由 $b_1$ 与 $b_2$ 张成的向量空间中一个完全合法的元素。但在格中，系数必须是整数。这就是为什么格是离散结构而非连续结构。
+是由 $b_1$ 与 $b_2$ 张成的向量空间中一个完全合法的元素。但在格中，系数必须是整数。正因如此，格是离散结构，而不是连续结构。
 
 这一区别至关重要。密码学需要离散的问题，因为连续的问题往往很容易求解。
 
@@ -113,13 +113,13 @@ L(B) = \left\{ \sum_{i=1}^{n} z_i b_i \;:\; z_i \in \mathbb{Z} \right\}
 
 \begin{itemize}
   \item 向量空间：所有实系数的线性组合；
-  \item 格：仅整数线性组合。
+  \item 格：只取整数系数的线性组合。
 \end{itemize}
 
-正是这一差别使格问题既困难又可用于密码学。
+格问题之所以困难、之所以能用于密码学，正是因为这一差别。
 
 \section{一个格可以有许多基}
-最重要的概念要点是：一个格可以用许多不同的基来描述。例如，基
+概念上最重要的一点是：同一个格可以用许多不同的基来描述。例如，基
 
 \[
 \left\{(1,0), (0,1)\right\}
@@ -158,7 +158,7 @@ L(B) = \left\{ \sum_{i=1}^{n} z_i b_i \;:\; z_i \in \mathbb{Z} \right\}
 
 {\small\centering $e_1=(1,0),\ e_2=(0,1) \qquad b_1'=(2,1),\ b_2'=(1,1)$\par}
 \vspace{2pt}
-\caption{同一个格 $\mathbb{Z}^2$ 的两组不同的基：蓝色的标准基 $\{e_1,e_2\}$ 与青色的倾斜基 $\{b_1',b_2'\}$。由于 $\det\left(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\right)=1$，两者都能到达同一底层网格中的每一个点。}
+\caption{同一个格 $\mathbb{Z}^2$ 的两组不同的基：蓝色的标准基 $\{e_1,e_2\}$ 与青色的倾斜基 $\{b_1',b_2'\}$。由于 $\det\left(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\right)=1$，两者都能到达同一张网格上的每一个点。}
 \label{fig:lattice-two-bases}
 \end{figure}
 
@@ -172,13 +172,13 @@ B2 = matrix(ZZ, [[2, 1], [1, 1]])
 稍后我们将验证它们生成的是同一个格。
 
 \section{好基与坏基}
-现在我们来到格基约化背后的核心思想。有些基是好的，有些基是坏的。
+现在来到格基约化背后的核心思想。基有好有坏。
 
-坏基由近乎平行且很长的向量组成。这样的基使人很难找到邻近的格点。
+坏基由很长且近乎平行的向量组成。用这样的基，很难找到邻近的格点。
 
-好基由相对较短且近乎正交的向量组成，使人更容易在格中“导航”。
+好基由相对较短且近乎正交的向量组成，用它在格中“导航”更容易。
 
-这就是 LLL 和 BKZ 等算法存在的原因：它们试图把一组坏基变换为一组更好的基。
+LLL 和 BKZ 等算法正是为此而生：它们试图把坏基变换为更好的基。
 
 \begin{figure}[H]
 \centering
@@ -219,14 +219,14 @@ B2 = matrix(ZZ, [[2, 1], [1, 1]])
 \end{tikzpicture}
 \caption{\emph{同一个}格 $\mathbb{Z}^2$ 的坏基：长且近乎平行。}
 \end{subfigure}
-\caption{两组基生成的是完全相同的格（两种情形下均有 $\det=\pm1$），但右侧的坏基几乎让格的几何结构无从看出——两个向量几乎指向同一方向。从右侧这样的坏基恢复出左侧那样的好基，恰恰就是格基约化所要解决的问题。}
+\caption{两组基生成的是完全相同的格（两种情形下均有 $\det=\pm1$），但用右侧的坏基几乎看不出格的几何结构——两个向量几乎指向同一个方向。从右侧这样的坏基恢复出左侧那样的好基，正是格基约化要解决的问题。}
 \label{fig:good-bad-basis}
 \end{figure}
 
 \section{基本平行多面体}
 给定一组基，就可以构成基本平行多面体，即格的基本单元。它的体积与基矩阵的行列式有关。
 
-对于二维格，这个单元的面积由行列式的绝对值给出。
+对二维格而言，这个单元的面积就是行列式的绝对值。
 
 \subsection{Sage 实验：行列式}
 
@@ -238,13 +238,13 @@ B.det()
 行列式衡量的是格的稠密程度。行列式越大，通常意味着格越稀疏；行列式越小，则意味着格越稠密。
 
 \section{格的维数}
-在二维中，格很容易可视化。然而在密码学中，维数要大得多。Kyber、Dilithium 及其他基于格的系统可能在数百乃至数千维中工作。在这样的高维空间中，几何图景要难以想象得多，但许多相同的直觉依然适用。
+二维的格很容易画出来。然而密码学中的维数要大得多：Kyber、Dilithium 及其他基于格的系统可能工作在数百乃至数千维。在这样的高维空间里，几何图景难以想象得多，但许多相同的直觉依然适用。
 
 \section{为什么格问题会变得困难}
-在低维中，人们常常可以手工或借助简单的几何论证来求解格问题。然而在更高维中，寻找短向量或邻近向量会变得极其困难。这种复杂度的爆炸式增长正是基于格的安全性的基础。
+在低维情形，格问题常常可以手工或借助简单的几何论证求解。然而到了更高维，寻找短向量或邻近向量会变得极其困难。复杂度的这种爆炸式增长，正是格密码安全性的基础。
 
 \section{Sage 实验：最短向量}
-Sage 提供了内置的格工具。可以按如下方式直接由整数矩阵创建一个格对象：
+Sage 内置了格工具，可以像下面这样直接由整数矩阵创建格对象：
 
 \begin{lstlisting}[language=Python]
 from sage.modules.free_module_integer import IntegerLattice
@@ -260,14 +260,14 @@ L
 L.shortest_vector()
 \end{lstlisting}
 
-这就是最短向量问题（SVP）背后的基本对象，而 SVP 是基于格的密码学中核心的困难性假设之一。
+这就是最短向量问题（SVP）背后的基本对象；SVP 是基于格的密码学中核心的困难性假设之一。
 
 \section{实验}
 
-ML-KEM（FIPS 203~\cite{fips203}）与 ML-DSA（FIPS 204~\cite{fips204}）底层的格位于数百维的空间中，其几何结构无法可视化。下面的实验在二维中——在那里每个对象都可以画出来并手工核验——分离出这些标准最终所依赖的四个现象：点集的离散性、行列式的基不变性、好基与坏基之间的差距，以及最短向量的难解性。每一个现象在原理上都原封不动地出现在密码学规模中。
+ML-KEM（FIPS 203~\cite{fips203}）与 ML-DSA（FIPS 204~\cite{fips204}）底层的格位于数百维的空间中，其几何结构无法直观呈现。下面的实验放在二维中进行，每个对象都能画出来并手工核验，借此单独考察这些标准最终依赖的四个现象：点集的离散性、行列式与基的选取无关、好基与坏基之间的差距，以及最短向量的难解性。到了密码学规模，这些现象在原理上都会原样再现。
 
 \subsection{实验 1：枚举格}
-生成格 $\Lambda(\mathbf{b}_1,\mathbf{b}_2)$ 的一个有限窗口，并确认它是一个离散的点阵网格，而不是连续的张成空间。
+生成格 $\Lambda(\mathbf{b}_1,\mathbf{b}_2)$ 的一个有限窗口，确认它是离散的点阵网格，而不是连续的张成空间。
 
 \begin{lstlisting}[language=Python]
 b1 = vector(ZZ, [2, 1])
@@ -276,7 +276,7 @@ pts = [i * b1 + j * b2 for i in range(-4, 5) for j in range(-4, 5)]
 pts
 \end{lstlisting}
 
-绘制 \texttt{pts} 即可看到典型的规则网格。正是这同一个对象，在维数为 $256$ 且定义在 $\mathbb{Z}_q$ 而非 $\mathbb{Z}$ 上时，成为 ML-KEM 核心的模格。
+把 \texttt{pts} 画出来，就能看到典型的规则网格。同样的对象，当维数取 $256$、并且定义在 $\mathbb{Z}_q$ 而不是 $\mathbb{Z}$ 上时，就成了 ML-KEM 核心的模格。
 
 \subsection{实验 2：行列式是基不变量}
 对\emph{同一个}格的若干组基计算格行列式 $\det\Lambda = |\det B|$，每组基都由 $B$ 左乘一个幺模矩阵 $U \in \mathrm{GL}_n(\mathbb{Z})$（即满足 $\det U = \pm 1$ 的整数矩阵）得到。
@@ -287,20 +287,20 @@ U = matrix(ZZ, [[1, 0], [1, 1]])          # unimodular: det U = 1
 print(abs(B.det()), abs((U * B).det()))   # identical
 \end{lstlisting}
 
-行列式——即基本平行多面体的余体积，因而也是格密度的倒数——保持不变，而基向量本身则完全改变。这种在 $\mathrm{GL}_n(\mathbb{Z})$ 作用下的不变性，恰恰使一个方案能够公开格的一组基，而秘密持有另一组基。
+基向量本身完全变了，行列式（即基本平行多面体的余体积，因而也是格密度的倒数）却保持不变。正是这种在 $\mathrm{GL}_n(\mathbb{Z})$ 作用下的不变性，使方案可以公开格的一组基，同时秘密持有另一组基。
 
 \subsection{实验 3：好基与坏基}
-同一个格既有近乎正交的（“好”）基，也有高度倾斜的（“坏”）基。对比两者，并通过正交性缺陷 $\prod_i \lVert \mathbf{b}_i\rVert / \det\Lambda$ 来量化倾斜程度。
+同一个格既有近乎正交的（“好”）基，也有高度倾斜的（“坏”）基。对比两者，并用正交性缺陷 $\prod_i \lVert \mathbf{b}_i\rVert / \det\Lambda$ 来量化倾斜程度。
 
 \begin{lstlisting}[language=Python]
 good = matrix(ZZ, [[1, 0], [0, 1]])       # orthonormal basis of Z^2
 bad  = matrix(ZZ, [[1, 7], [0, 1]])       # a sheared basis of the same Z^2
 \end{lstlisting}
 
-这一差距是陷门格密码的核心。在基于 NTRU 的 FN-DSA 中，以及在精神上贯穿整个 ML-DSA（FIPS 204~\cite{fips204}）的设计中，秘密钥充当好基，公钥充当坏基；在没有好基的情况下伪造签名，可归约为一个困难的格问题。第~\ref{ch:lll}~章将把好基与坏基的区别定量化，并说明一组坏基能被约化到多么接近好基的程度。
+这一差距是陷门格密码的核心。在基于 NTRU 的 FN-DSA 中，秘密钥充当好基，公钥充当坏基；ML-DSA（FIPS 204~\cite{fips204}）的整个设计在思路上也是如此。没有好基而要伪造签名，可以归约为一个困难的格问题。第~\ref{ch:lll}~章将把好基与坏基的区别定量化，并说明坏基最多能约化到离好基多近。
 
 \subsection{实验 4：最短向量是格不变量}
-对同一个格的若干组不同的基计算最短非零向量，并确认其长度是格的性质，而不是所选基的性质。
+用同一个格的几组不同的基分别计算最短非零向量，确认它的长度是格本身的性质，与所选的基无关。
 
 \begin{lstlisting}[language=Python]
 from sage.modules.free_module_integer import IntegerLattice
@@ -321,6 +321,6 @@ for B in [B1, B2]:
   \item 格问题（尤其是 SVP 和 CVP）的困难性是许多后量子密码系统的基础。
 \end{enumerate}
 
-下一章\emph{Gram--Schmidt 正交化与 LLL 算法}将介绍第一个把坏基变为好基的主要算法工具。
+下一章\emph{Gram--Schmidt 正交化与 LLL 算法}将介绍把坏基变为好基的第一个主要算法工具。
 
 \printbibliography[heading=chapterrefs]

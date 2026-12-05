@@ -5,7 +5,7 @@
 
 \section{学习目标}
 
-本书前一部分一路推进到 FIPS 203，即用于\emph{加密与密钥交换}的正式 ML-KEM 标准。现在我们转向公钥密码的另一半——\emph{数字签名}，并进入三个签名标准中的第一个：FIPS 204，即 \textbf{ML-DSA}，它更为人熟知的是其提交时的名称 Dilithium~\cite{fips204,dilithium2018}。
+本书前一部分一路讲到 FIPS 203，即用于\emph{加密与密钥交换}的正式 ML-KEM 标准。现在我们转向公钥密码的另一半——\emph{数字签名}，从三个签名标准中的第一个讲起：FIPS 204，即 \textbf{ML-DSA}，它提交时的名称 Dilithium 更为人熟知~\cite{fips204,dilithium2018}。
 
 学完本章后，你应当能够：
 
@@ -13,32 +13,32 @@
   \item 说明签名方案做什么，以及它与 KEM 有何不同；
   \item 理解 ML-DSA 的密钥生成流程，并看到它几乎原封不动地复用了 Kyber 的模格机制；
   \item 说明两个困难问题——模 LWE 与模 SIS——以及它们各自保护方案的哪一部分；
-  \item 逐阶段理解签名过程，并明白其中为何包含一个拒绝（“中止”）循环；
-  \item 把拒绝的思想与 LWE 各章所研究的噪声作用联系起来。
+  \item 逐阶段理解签名过程，并明白其中为什么有拒绝（“中止”）循环；
+  \item 把拒绝的思想与 LWE 各章研究过的噪声作用联系起来。
 \end{enumerate}
 
 \section{回顾：签名与 ML-KEM 有何不同}
 
-ML-KEM 回答的问题是：\emph{双方如何就一个共享秘密达成一致？}签名回答的是另一个问题：\emph{验证者如何知道一条消息确实来自秘密钥的持有者，且未被改动？}三个算法在形式上与 KEM 相对应，但服务于这一新目标：
+ML-KEM 回答的问题是：\emph{双方如何商定共享秘密？}签名回答的则是另一个问题：\emph{验证者如何确知一条消息确实出自秘密钥持有者之手，且未经改动？}签名的三个算法与 KEM 一一对应，但服务于这一新目标：
 
 \begin{itemize}
   \item \textbf{KeyGen} $\to$ 公开的验证密钥 $pk$ 与秘密的签名密钥 $sk$；
-  \item \textbf{Sign}$(sk, M)$ $\to$ 消息 $M$ 上的签名 $\sigma$；
+  \item \textbf{Sign}$(sk, M)$ $\to$ 对消息 $M$ 的签名 $\sigma$；
   \item \textbf{Verify}$(pk, M, \sigma)$ $\to$ \emph{接受}或\emph{拒绝}。
 \end{itemize}
 
-安全目标是\emph{不可伪造性}：即使看过许多有效签名，没有 $sk$ 的人也无法对一条新消息生成有效签名。值得注意的是，ML-DSA 正是在我们为 Kyber 构建的\emph{完全相同}的环 $R_q = \mathbb{Z}_q[x]/(x^{256}+1)$ 和模结构上实现这一目标的。只有模数改变了（$q = 8380417$），而签名过程则是真正全新的。
+安全目标是\emph{不可伪造性}：即使见过许多有效签名，没有 $sk$ 的人也无法为新消息生成有效签名。值得注意的是，ML-DSA 实现这一目标所用的环 $R_q = \mathbb{Z}_q[x]/(x^{256}+1)$ 和模结构，与我们为 Kyber 构建的\emph{完全相同}。改变的只有模数（$q = 8380417$）；签名过程则确实是全新的。
 
 \section{两个困难问题}
 
-ML-DSA 依赖于第~\ref{ch:mlwe}~章模设定下的两个格问题。
+ML-DSA 依赖两个格问题，二者都处于第~\ref{ch:mlwe}~章的模设定之下。
 
 \begin{itemize}
-  \item \textbf{模 LWE}，我们已经熟悉：给定 $(A,\ \mathbf{t}=A\mathbf{s}_1+\mathbf{s}_2)$，其中 $\mathbf{s}_1,\mathbf{s}_2$ 较短，恢复秘密是困难的。它把签名密钥隐藏在公钥之中。
-  \item \textbf{模 SIS}（短整数解，Short Integer Solution）：第~\ref{sec:sis}~节引入的 SIS 问题的模格形式。给定随机的 $A$，找到满足 $A\mathbf{z}=\mathbf{0}\pmod q$ 的短非零向量 $\mathbf{z}$ 是困难的。它阻止伪造：伪造者必须给出一个满足某个公开方程的短向量。
+  \item \textbf{模 LWE}，我们已经很熟悉：给定 $(A,\ \mathbf{t}=A\mathbf{s}_1+\mathbf{s}_2)$，其中 $\mathbf{s}_1,\mathbf{s}_2$ 较短，要恢复秘密是困难的。它把签名密钥藏在公钥之中。
+  \item \textbf{模 SIS}（短整数解，Short Integer Solution）：即第~\ref{sec:sis}~节引入的 SIS 问题的模格形式。给定随机的 $A$，要找到满足 $A\mathbf{z}=\mathbf{0}\pmod q$ 的非零短向量 $\mathbf{z}$ 是困难的。它挡住了伪造：伪造者必须给出满足某个公开方程的短向量。
 \end{itemize}
 
-SIS 是 LWE 的镜像。LWE 把秘密隐藏在噪声之中；SIS 则要求你为一个随机方程组\emph{找到}一个短解。二者困难的几何原因相同——在高维格中很难找到短向量。
+SIS 是 LWE 的镜像。LWE 把秘密藏在噪声之中；SIS 则要求为随机方程组\emph{找出}短解。二者之所以困难，几何原因相同——高维格中的短向量很难找到。
 
 \section{FIPS 204 中的真实输入}
 
@@ -46,7 +46,7 @@ SIS 是 LWE 的镜像。LWE 把秘密隐藏在噪声之中；SIS 则要求你为
 \[
 \xi \in \{0,1\}^{256}.
 \]
-其余一切——公开矩阵、两个秘密向量以及内部的 PRF 密钥——都由 $\xi$ 确定性地扩展得到。因此，与 ML-KEM 一样，密钥生成是一个确定性函数 $\mathrm{KeyGen}(\xi)$。
+其余一切——公开矩阵、两个秘密向量以及内部的 PRF 密钥——都由 $\xi$ 确定性地扩展得到。因此密钥生成和 ML-KEM 一样，是确定性函数 $\mathrm{KeyGen}(\xi)$。
 
 \section{阶段 1：扩展种子}
 
@@ -58,16 +58,16 @@ SIS 是 LWE 的镜像。LWE 把秘密隐藏在噪声之中；SIS 则要求你为
 \begin{itemize}
   \item $\rho$——公开，扩展为矩阵 $A$（它将存储在公钥中）；
   \item $\rho'$——秘密，作为采样 $\mathbf{s}_1$ 与 $\mathbf{s}_2$ 的种子；
-  \item $K$——秘密，一个 PRF 密钥，稍后用于派生每次签名的随机性。
+  \item $K$——秘密，是 PRF 密钥，稍后用于派生每次签名所需的随机性。
 \end{itemize}
 
 \section{阶段 2：生成矩阵}
 
-与 Kyber 一样，矩阵从不存储，而是按需从其种子重新生成：
+与 Kyber 一样，矩阵从不存储，而是在需要时由种子重新生成：
 \[
 A = \textsc{ExpandA}(\rho) \in R_q^{k\times \ell}.
 \]
-维数 $(k,\ell)$ 正是区分三个安全级别的参数。
+三个安全级别的区别，正在于维数 $(k,\ell)$。
 
 \section{阶段 3：采样秘密向量}
 
@@ -75,7 +75,7 @@ A = \textsc{ExpandA}(\rho) \in R_q^{k\times \ell}.
 \[
 (\mathbf{s}_1,\ \mathbf{s}_2) = \textsc{ExpandS}(\rho'),\qquad \mathbf{s}_1\in R_q^\ell,\ \mathbf{s}_2\in R_q^k,
 \]
-其系数位于较小的范围 $[-\eta,\eta]$ 内。它们扮演 LWE 秘密与误差的角色。
+其系数落在较小的范围 $[-\eta,\eta]$ 内。它们充当 LWE 中的秘密与误差。
 
 \section{阶段 4：计算并拆分公开值}
 
@@ -83,7 +83,7 @@ A = \textsc{ExpandA}(\rho) \in R_q^{k\times \ell}.
 \[
 \mathbf{t} = A\mathbf{s}_1 + \mathbf{s}_2.
 \]
-为缩小公钥，$\mathbf{t}$ 被拆分为高位部分 $\mathbf{t}_1$（公开）和低位部分 $\mathbf{t}_0$（保存在秘密钥中）：
+为了缩小公钥，把 $\mathbf{t}$ 拆成高位部分 $\mathbf{t}_1$（公开）和低位部分 $\mathbf{t}_0$（保存在秘密钥中）：
 \[
 \mathbf{t} = \mathbf{t}_1\cdot 2^{d} + \mathbf{t}_0.
 \]
@@ -116,7 +116,7 @@ A = \textsc{ExpandA}(\rho) \in R_q^{k\times \ell}.
   \draw[flowarrow] (split) -- (sk);
   \draw[flowarrow] (K) to[out=270,in=0] (sk.east);
 \end{tikzpicture}
-\caption{ML-DSA 密钥生成，采用与 FIPS 203 相同的确定性扩展风格。单个种子 $\xi$ 分散生成矩阵、两个秘密以及 PRF 密钥；公钥只存储 $(\rho,\mathbf{t}_1)$，由它总能重新生成 $A$。}
+\caption{ML-DSA 密钥生成，沿用 FIPS 203 的确定性扩展风格。单个种子 $\xi$ 扇出为矩阵、两个秘密和 PRF 密钥；公钥只存储 $(\rho,\mathbf{t}_1)$，随时可以由它重新生成 $A$。}
 \label{fig:mldsa-keygen}
 \end{figure}
 
@@ -139,15 +139,15 @@ A = \textsc{ExpandA}(\rho) \in R_q^{k\times \ell}.
 \section{插曲：Fiat--Shamir 变换}
 \label{sec:fiat-shamir}
 
-在深入 ML-DSA 的签名之前，值得先把它所用的通用技术单独拿出来讨论，因为这是一个基本构件，其应用远不止这一个方案。
+在深入 ML-DSA 的签名之前，有必要先把它所用的通用技术单独拿出来讨论：这是一个基本构件，用途远不止这一个方案。
 
-\textbf{身份识别方案}（identification scheme）让证明者在不泄露 $s$ 的前提下，使验证者相信它知道秘密 $s$（其公开像为 $t$）。这是一段三轮对话：证明者发送\emph{承诺} $w$；验证者回复随机\emph{挑战} $c$；证明者发送只有知道 $s$ 的人才能给出的\emph{响应} $z$，验证者检查 $(w,c,z,t)$ 之间的某个关系。如果响应经过恰当的随机化，则整段记录不泄露关于 $s$ 的任何信息。
+\textbf{身份识别方案}（identification scheme）让证明者在不泄露 $s$ 的前提下，使验证者相信自己知道秘密 $s$（其公开像为 $t$）。这是一段三轮对话：证明者发送\emph{承诺} $w$；验证者回复随机\emph{挑战} $c$；证明者再发送\emph{响应} $z$，这只有知道 $s$ 的人才能给出；最后验证者检查 $(w,c,z,t)$ 之间的某个关系。只要响应经过恰当的随机化，整段记录就不会泄露关于 $s$ 的任何信息。
 
-\textbf{Fiat--Shamir 变换}~\cite{fiatshamir1986}通过\emph{去掉验证者}，把这一交互式协议变为签名。证明者不再等待随机挑战，而是自己把挑战计算为承诺与消息一起的哈希值：
+\textbf{Fiat--Shamir 变换}~\cite{fiatshamir1986}\emph{去掉了验证者}，从而把这一交互式协议变成签名。证明者不再等待随机挑战，而是自己计算挑战，即承诺连同消息的哈希值：
 \[
 c = H(w \,\|\, m).
 \]
-由于 $H$ 的行为如同一个不可预测的随机函数，证明者无法把 $c$ 引向对自己有利的方向；又由于 $c$ 依赖于 $m$，整段记录便与该消息绑定——它\emph{就是} $m$ 上的一个签名。
+由于 $H$ 表现得像不可预测的随机函数，证明者无法把 $c$ 引向对自己有利的方向；又由于 $c$ 依赖于 $m$，整段记录便与这条消息绑定在一起——它\emph{就是}对 $m$ 的签名。
 
 \begin{figure}[H]
 \centering
@@ -167,31 +167,31 @@ c = H(w \,\|\, m).
   \node[keynode] (sig) at (8.2,1.0) {signature $\sigma=(c,z)$};
   \draw[flowarrow] (P2) -- (sig);
 \end{tikzpicture}
-\caption{Fiat--Shamir 变换。左侧是一个交互式身份识别协议：共三条消息，由验证者提供新鲜的随机挑战 $c$。右侧是同一段记录的非交互化版本：由证明者自己计算 $c=H(w\,\|\,m)$——哈希扮演验证者的角色，而将其与消息 $m$ 绑定，便使这段记录成为一个签名。许多签名方案都以这一配方为基础；ML-DSA 用模格将其实例化。}
+\caption{Fiat--Shamir 变换。左侧是交互式身份识别协议：共三条消息，由验证者提供新鲜的随机挑战 $c$。右侧让证明者自己计算 $c=H(w\,\|\,m)$，把同一段记录变成非交互式的——哈希充当验证者，再把它与消息 $m$ 绑定，这段记录就成了签名。许多签名方案都基于这一做法；ML-DSA 用模格将其实例化。}
 \label{fig:fiat-shamir}
 \end{figure}
 
 \section{签名的思想：承诺、挑战、响应}
 
-签名恰好实例化了上述身份识别记录，由模格对象分别扮演承诺、挑战和响应的角色：
+签名过程恰好是上述身份识别记录的一个实例，承诺、挑战和响应分别由模格对象充当：
 
 \begin{enumerate}
-  \item \textbf{承诺。}采样一个随机的短掩码向量 $\mathbf{y}$，并构造 $\mathbf{w} = A\mathbf{y}$。
-  \item \textbf{挑战。}先构造消息代表值 $\mu=H(tr\,\|\,M')$，其中 $M'$ 包含任何上下文或预哈希格式。然后计算 $\tilde c=H(\mu\,\|\,\mathbf{w}_1)$，其中 $\mathbf{w}_1=\textsc{HighBits}(\mathbf{w})$，并导出 $c=\textsc{SampleInBall}(\tilde c)$。
+  \item \textbf{承诺。}采样随机的短掩码向量 $\mathbf{y}$，构造 $\mathbf{w} = A\mathbf{y}$。
+  \item \textbf{挑战。}先构造消息代表值 $\mu=H(tr\,\|\,M')$，其中 $M'$ 包含上下文或预哈希格式（如果有）。然后计算 $\tilde c=H(\mu\,\|\,\mathbf{w}_1)$，其中 $\mathbf{w}_1=\textsc{HighBits}(\mathbf{w})$，并导出 $c=\textsc{SampleInBall}(\tilde c)$。
   \item \textbf{响应。}以 $\mathbf{z} = \mathbf{y} + c\,\mathbf{s}_1$ 作答。
 \end{enumerate}
 
-于是验证者可以重新计算 $A\mathbf{z} - c\,\mathbf{t}$，并检查它在高位上与 $\mathbf{w}$ 一致，因为
+于是验证者可以重新计算 $A\mathbf{z} - c\,\mathbf{t}$，并检查它的高位与 $\mathbf{w}$ 一致，因为
 \[
 A\mathbf{z} - c\,\mathbf{t} = A(\mathbf{y}+c\,\mathbf{s}_1) - c(A\mathbf{s}_1+\mathbf{s}_2) = A\mathbf{y} - c\,\mathbf{s}_2 \approx \mathbf{w}.
 \]
-剩余的 $c\,\mathbf{s}_2$ 很小，\textsc{HighBits} 的舍入会将其吸收。用哈希 $H$ 取代交互式验证者，正是 Fiat--Shamir 变换：哈希充当一个不可预测、不可操纵的挑战者。
+剩下的 $c\,\mathbf{s}_2$ 很小，\textsc{HighBits} 的舍入会把它吸收掉。用哈希 $H$ 取代交互式验证者，正是 Fiat--Shamir 变换：哈希充当不可预测、无法操纵的挑战者。
 
 \section{为什么签名有时必须中止}
 
-响应 $\mathbf{z} = \mathbf{y} + c\,\mathbf{s}_1$ 直接携带了秘密 $\mathbf{s}_1$。如果掩码 $\mathbf{y}$ 不够大，不足以淹没 $c\,\mathbf{s}_1$，那么 $\mathbf{z}$ 就会泄露信息——在许多签名上取平均后，掩码相互抵消，秘密便显露出来。这是换了装扮的 LWE 教训：\emph{掩码必须完全隐藏秘密}。
+响应 $\mathbf{z} = \mathbf{y} + c\,\mathbf{s}_1$ 直接携带了秘密 $\mathbf{s}_1$。如果掩码 $\mathbf{y}$ 不够大，不足以淹没 $c\,\mathbf{s}_1$，那么 $\mathbf{z}$ 就会泄露信息——对许多签名取平均，掩码就被平均掉，秘密随之显露。这正是 LWE 的老教训，只是换了个面目：\emph{掩码必须完全隐藏秘密}。
 
-ML-DSA 的解决办法是\textbf{拒绝采样}（rejection sampling），也称为\emph{带中止的} Fiat--Shamir。构造出 $\mathbf{z}$ 后，签名者检查它是否落在一个安全区域内，在该区域内其分布与 $\mathbf{s}_1$ 无关。如果不是，就丢弃一切，重新抽取新的 $\mathbf{y}$ 并重试。只有不泄露信息的 $\mathbf{z}$ 才会被发布。
+ML-DSA 的解决办法是\textbf{拒绝采样}（rejection sampling），也称为\emph{带中止的} Fiat--Shamir。构造出 $\mathbf{z}$ 后，签名者检查它是否落在安全区域内——在这个区域里，$\mathbf{z}$ 的分布与 $\mathbf{s}_1$ 无关。如果不在，就丢弃全部结果，重新抽取 $\mathbf{y}$ 再试。只有不泄露信息的 $\mathbf{z}$ 才会发布出去。
 
 \begin{figure}[H]
 \centering
@@ -211,13 +211,13 @@ ML-DSA 的解决办法是\textbf{拒绝采样}（rejection sampling），也称�
   \draw[flowarrow] (chk.north) |- ([yshift=3.5mm]y.north)
         node[near end,above,font=\scriptsize,pqcorange]{no: restart} -- (y.north);
 \end{tikzpicture}
-\caption{ML-DSA 签名循环。每一轮都抽取新的掩码 $\mathbf{y}$；只有当安全检查确认响应 $\mathbf{z}$ 的分布与 $\mathbf{s}_1$ 无关时，才会发布它。平均只需少数几次迭代。提示 $\mathbf{h}$ 使验证者即使在低位部分 $\mathbf{t}_0$ 被舍弃的情况下，也能恢复高位。}
+\caption{ML-DSA 签名循环。每一轮都抽取新的掩码 $\mathbf{y}$；只有当安全检查确认响应 $\mathbf{z}$ 的分布与 $\mathbf{s}_1$ 无关时，才会发布 $\mathbf{z}$。平均只需迭代少数几次。低位部分 $\mathbf{t}_0$ 虽已舍弃，借助提示 $\mathbf{h}$，验证者仍能恢复高位。}
 \label{fig:mldsa-abort}
 \end{figure}
 
 \section{签名与验证}
 
-把各阶段合在一起，就得到签名算法。安全区域由两个界刻画：$\|\mathbf{z}\|_\infty$ 必须保持在 $\gamma_1-\beta$ 以下，且 $\mathbf{w}-c\mathbf{s}_2$ 的低位必须保持在 $\gamma_2-\beta$ 以下。提示 $\mathbf{h}$ 用于弥补被省略的 $\mathbf{t}_0$。
+把各阶段合在一起，就得到签名算法。安全区域由两个界刻画：$\|\mathbf{z}\|_\infty$ 必须保持在 $\gamma_1-\beta$ 以下，且 $\mathbf{w}-c\mathbf{s}_2$ 的低位必须保持在 $\gamma_2-\beta$ 以下。提示 $\mathbf{h}$ 用来弥补省略掉的 $\mathbf{t}_0$。
 
 \begin{algorithm}[H]
 \caption{ML-DSA.Sign（教学形式）}
@@ -241,7 +241,7 @@ ML-DSA 的解决办法是\textbf{拒绝采样}（rejection sampling），也称�
 \end{algorithmic}
 \end{algorithm}
 
-验证过程由公开数据重新计算承诺，检查挑战哈希是否一致，同时确认 $\mathbf{z}$ 确实是短的——正是这一短向量检查让伪造者面对模 SIS 问题。
+验证时，由公开数据重新计算承诺，检查挑战哈希是否一致，同时确认 $\mathbf{z}$ 确实很短——正是这项短向量检查，让伪造者不得不面对模 SIS 问题。
 
 \begin{algorithm}[H]
 \caption{ML-DSA.Verify（教学形式）}
@@ -260,15 +260,15 @@ ML-DSA 的解决办法是\textbf{拒绝采样}（rejection sampling），也称�
 \end{algorithmic}
 \end{algorithm}
 
-由于 $A\mathbf{z} - c\,\mathbf{t} = A\mathbf{y} - c\mathbf{s}_2$ 在高位上与 $\mathbf{w}=A\mathbf{y}$ 一致，而提示又修补了只公开 $\mathbf{t}_1$ 所留下的差距，因此当且仅当签名真实时，双方才会哈希出相同的挑战。
+$A\mathbf{z} - c\,\mathbf{t} = A\mathbf{y} - c\mathbf{s}_2$ 的高位与 $\mathbf{w}=A\mathbf{y}$ 一致，而只公开 $\mathbf{t}_1$ 留下的差距又由提示补上，因此当且仅当签名真实时，双方哈希得到的挑战才相同。
 
 \section{伪造者为何无路可走}
 
-没有 $sk$ 的攻击者可以任意选择 $\mathbf{z}$ 和 $c$，但要通过验证，就必须满足 $c = H(\mu\,\|\,\textsc{HighBits}(A\mathbf{z}-c\mathbf{t}))$，\emph{并且}保持 $\mathbf{z}$ 是短的。由于 $H$ 的行为如同随机函数，其输出无法被操控；唯一的途径是找到一个与该方程相容的真正短的 $\mathbf{z}$——这就是一个模 SIS 实例。而攻击者也无法转而从公开数据中获知 $\mathbf{s}_1$，因为那是模 LWE 问题。两个困难问题同时堵住了两扇门。
+没有 $sk$ 的攻击者可以任意选择 $\mathbf{z}$ 和 $c$，但要通过验证，就必须满足 $c = H(\mu\,\|\,\textsc{HighBits}(A\mathbf{z}-c\mathbf{t}))$，\emph{并且}还要让 $\mathbf{z}$ 保持很短。由于 $H$ 表现得像随机函数，其输出无法操控；唯一的出路是找到一个与该方程相容、而且真正很短的 $\mathbf{z}$——这正是一个模 SIS 实例。攻击者也无法退而从公开数据中求出 $\mathbf{s}_1$，因为那是模 LWE 问题。两个困难问题同时堵住了这两扇门。
 
 \section{SageMath 实验}
 
-核心的抵消关系很容易在缩小版中验证。使用小参数，采样一个密钥，构造一个加了掩码的响应，并在发布任何签名之前就确认验证恒等式成立。
+核心的抵消关系很容易在缩小版中验证：取小参数，采样密钥，构造加了掩码的响应，在发布任何签名之前就确认验证恒等式成立。
 
 \begin{lstlisting}[language=Python]
 # Toy sizes; real ML-DSA uses n=256, q=8380417.
@@ -298,26 +298,26 @@ z = y + c*s1
 assert A*z - c*t == A*y - c*s2
 \end{lstlisting}
 
-然后用若干个掩码重复实验，统计 $\|\mathbf{z}\|_\infty$ 超出界的频率：这恰好就是拒绝率，它说明了为什么一次签名需要少量且次数不定的尝试。
+然后换用若干个掩码重复实验，统计 $\|\mathbf{z}\|_\infty$ 超出界的频率：这正是拒绝率，它说明了为什么一次签名所需的尝试次数不多，却也不固定。
 
 \section{完整的 SageMath 实现}
 \label{sec:fips204-impl}
 
-上面的抵消检查只是一个片段。配套文件
-\sagefile{fips204\_mldsa.sage} 则是整个标准：FIPS~204 中全部四十九个编号算法，每个都实现为独立的函数并注明其算法编号，覆盖 ML-DSA-44、65 和 87。其中包括本章当作黑盒处理的部分——\textsc{ExpandA}、\textsc{ExpandS}、
+上面的抵消检查只是一个片段，配套文件
+\sagefile{fips204\_mldsa.sage} 实现的则是整个标准：FIPS~204 的全部四十九个编号算法，各自实现为独立的函数并注明算法编号，覆盖 ML-DSA-44、65 和 87。本章当作黑盒处理的部分也都包括在内——\textsc{ExpandA}、\textsc{ExpandS}、
 \textsc{ExpandMask}、\textsc{SampleInBall}、\textsc{Power2Round}、
-\textsc{Decompose}、\textsc{MakeHint}、\textsc{UseHint}——以及位打包、提示编码、预哈希变体 \textsc{HashML-DSA} 和
+\textsc{Decompose}、\textsc{MakeHint}、\textsc{UseHint}——此外还有位打包、提示编码、预哈希变体 \textsc{HashML-DSA} 和
 Montgomery 约简。
 
 \playground{ML-DSA-44、65 和 87 三个参数集上的密钥生成、签名与验证}
 
-与 FIPS~203 一样，代数运算由 Sage 承载。不过这里标准细心地区分了环 $R_q$ 与系数范围受限的整系数多项式环 $R$，代码也同样如此：模 $q$ 约简的量（秘密 $\mathbf{s}_1,\mathbf{s}_2$、掩码 $\mathbf{y}$、响应 $\mathbf{z}$）位于 Sage 商环
+与 FIPS~203 一样，代数运算交给 Sage。不过这里的标准仔细区分了环 $R_q$ 与系数范围受限的整系数多项式环 $R$，代码也照此区分：模 $q$ 约简的量（秘密 $\mathbf{s}_1,\mathbf{s}_2$、掩码 $\mathbf{y}$、响应 $\mathbf{z}$）位于 Sage 商环
 $R_q = \mathbb{F}_{8380417}[X]/(X^{256}+1)$ 中，而 $\mathbf{t}_1$、
 $\mathbf{w}_1$、$\mathbf{r}_0$ 以及提示 $\mathbf{h}$ 则保持为整数列表。
 NTT 域 $T_q$ 是直积 $(\mathbb{Z}_q)^{256}$，因此
 \textsc{MultiplyNTT}（算法 45）实际上就是逐坐标乘积。
 
-于是，算法~\ref{alg:mldsa-sign} 的拒绝循环读起来几乎与标准中的写法完全一致：
+于是，算法~\ref{alg:mldsa-sign} 的拒绝循环写出来，几乎与标准中的写法一模一样：
 
 \begin{lstlisting}[language=Python]
 kappa = 0
@@ -355,27 +355,27 @@ while True:
     return self.sigEncode(ctilde, [centered(zi) for zi in z], h)
 \end{lstlisting}
 
-每个 \texttt{continue} 都对应图~\ref{fig:mldsa-abort} 中一次被丢弃的尝试；在大量签名上统计它们，就能重现参数表中的“重复次数”一行，对 ML-DSA-44 而言大约为四次。另请注意，$\kappa$ 在检查之前就已递增，因此每次重试都会抽取一个真正新鲜的掩码。
+每个 \texttt{continue} 都对应图~\ref{fig:mldsa-abort} 中一次被丢弃的尝试；对大量签名统计这些尝试，就能重现参数表中的“重复次数”一行，ML-DSA-44 约为四次。还要注意，$\kappa$ 在检查之前就已递增，因此每次重试抽取的掩码都是真正新鲜的。
 
 \paragraph{对照代数检验变换。}
 \sagefile{fips204\_mldsa.sage} 末尾的函数 \texttt{verify\_ntt\_is\_a\_ring\_isomorphism()}
 ——与第~\ref{ch:fips203}~章中 ML-KEM 的检查同名，但作用于另一个环——借助 Sage
 确认：$\mathrm{NTT}^{-1}$ 是 $\mathrm{NTT}$ 的逆；第 $j$ 个 NTT
-系数是取值 $w(\zeta^{2\,\mathrm{BitRev8}(j)+1})$，这正是使 $T_q$ 成为直积的原因；以及 \textsc{MultiplyNTT} 如实传递了 Sage 所计算的
-$R_q$ 中的乘法。它还检查
+系数就是求值 $w(\zeta^{2\,\mathrm{BitRev8}(j)+1})$，$T_q$ 正因此才是直积；以及 \textsc{MultiplyNTT} 忠实地对应 Sage 在
+$R_q$ 中计算的乘法。它还检查
 \textsc{MontgomeryReduce} 确实返回 $a\cdot 2^{-32} \bmod q$。
 
 \paragraph{验证。}
-该实现以 NIST 针对 FIPS~204 的 ACVP 向量~\cite{acvp}进行检验——包括密钥生成、签名生成与签名验证——并逐字节重现了这些向量。签名生成向量要求最高，因为它们覆盖了标准所允许的每一种组合：确定性签名与对冲（hedged）签名，纯消息编码与预哈希消息编码（遍及全部十二个获批的预哈希函数），外部与内部签名接口，以及外部 $\mu$ 模式——在该模式下，消息代表值在一个单独的密码模块中计算。在
+该实现用 NIST 为 FIPS~204 提供的 ACVP 向量~\cite{acvp}做了检验，涵盖密钥生成、签名生成与签名验证，并逐字节重现了这些向量。其中签名生成向量的要求最高，因为它们覆盖了标准允许的所有组合：确定性签名与对冲（hedged）签名；纯消息编码与预哈希消息编码（涉及全部十二个获批的预哈希函数）；外部与内部签名接口；以及外部 $\mu$ 模式，即在单独的密码模块中计算消息代表值。在
 \texttt{latex/} 目录下运行 \texttt{make kat} 即可。
 
 \section{常见陷阱}
 
 \paragraph{陷阱 1：以为掩码可以重复使用或取得很小。}
-掩码 $\mathbf{y}$ 必须在每次尝试中都是新鲜的，并且足够大以隐藏 $c\,\mathbf{s}_1$。重复使用掩码，或为了避免拒绝而缩小掩码，都会泄露秘密。这正是设置中止循环的全部原因。
+掩码 $\mathbf{y}$ 每次尝试都必须是新鲜的，而且要大到足以隐藏 $c\,\mathbf{s}_1$。重复使用掩码，或者为了避免拒绝而缩小掩码，都会泄露秘密。设置中止循环，原因全在于此。
 
 \paragraph{陷阱 2：以为中止循环会造成关于秘密的计时泄露。}
-迭代次数取决于掩码，而掩码是新鲜的随机性，并不以可被利用的方式依赖于秘密。FIPS~204 由 $K\,\|\,rnd\,\|\,\mu$ 派生掩码种子：选择全零的 $rnd$ 得到确定性签名，而新鲜的 $rnd$ 则支持随机化签名或对冲签名。
+迭代次数取决于掩码，而掩码是新鲜的随机性；迭代次数并不以可被利用的方式依赖于秘密。FIPS~204 由 $K\,\|\,rnd\,\|\,\mu$ 派生掩码种子：取全零的 $rnd$ 即得到确定性签名，取新鲜的 $rnd$ 则支持随机化签名或对冲签名。
 
 \paragraph{陷阱 3：以为 $A$ 存储在密钥中。}
 与 ML-KEM 一样，$A$ 每次都由 $\rho$ 重新生成。公钥只有 $(\rho,\mathbf{t}_1)$。
@@ -393,7 +393,7 @@ ML-DSA-65 & $(6,5)$ & 3 & AES-192 \\
 ML-DSA-87 & $(8,7)$ & 5 & AES-256 \\
 \bottomrule
 \end{tabular}
-\caption{三个标准化的 ML-DSA 参数集。它们都使用 $n=256$ 和 $q=8380417$。}
+\caption{ML-DSA 的三个标准化参数集。三者均取 $n=256$ 和 $q=8380417$。}
 \end{table}
 
 \section{小结}
@@ -401,12 +401,12 @@ ML-DSA-87 & $(8,7)$ & 5 & AES-256 \\
 ML-DSA 复用了 Kyber 的模格体系，并加入了一个真正全新的要素——带中止的 Fiat--Shamir：
 
 \begin{itemize}
-  \item 密钥生成是由单个种子 $\xi$ 进行的确定性扩展，与 FIPS 203 完全一样；
-  \item 签名是一段借助哈希实现非交互化的承诺—挑战—响应记录；
-  \item 响应 $\mathbf{z}=\mathbf{y}+c\,\mathbf{s}_1$ 携带秘密，因此只有当拒绝采样确认它完全隐藏了秘密时才会被发布；
+  \item 密钥生成从单个种子 $\xi$ 确定性地扩展，与 FIPS 203 完全一样；
+  \item 签名是一段承诺—挑战—响应记录，借助哈希变为非交互式；
+  \item 响应 $\mathbf{z}=\mathbf{y}+c\,\mathbf{s}_1$ 携带秘密，因此只有在拒绝采样确认它完全隐藏了秘密之后才会发布；
   \item 不可伪造性依赖于模 LWE（隐藏密钥）和模 SIS（阻止短向量伪造）。
 \end{itemize}
 
-下一章仍停留在格上，但走了一条截然不同的签名路线：FN-DSA（Falcon）。它放弃 Fiat--Shamir，转而在 NTRU 格上采用哈希后签名（hash-and-sign）构造，并以此换来了三个标准中最紧凑的签名。
+下一章仍讨论格，但走的是一条截然不同的签名路线：FN-DSA（Falcon）。它舍弃 Fiat--Shamir，改用 NTRU 格上的哈希后签名（hash-and-sign）构造，换来了三个标准中最紧凑的签名。
 
 \printbibliography[heading=chapterrefs]

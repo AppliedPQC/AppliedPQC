@@ -4,21 +4,21 @@
 
 \section{基于格的密码的三代}
 
-我们已经看到了基于格的密码发展中的三个主要阶段。
+前面已经介绍了基于格的密码发展的三个主要阶段。
 
 \begin{itemize}
     \item \textbf{第一代：LWE}。其方程为
     \[
     b = A s + e,
     \]
-    其中 $A$ 是一个随机矩阵。其安全性证明很优雅，但表示规模大，计算代价高。
+    其中 $A$ 是随机矩阵。它的安全性证明很优雅，但表示规模大，计算代价高。
 
-    \item \textbf{第二代：RLWE}。矩阵被多项式环结构所取代。计算变得快得多，但代数结构变得更强、更特殊。
+    \item \textbf{第二代：RLWE}。矩阵换成了多项式环结构。计算快了很多，但代数结构也更强、更特殊。
 
-    \item \textbf{第三代：模 LWE}。这是规模大但简单的 LWE 构造与紧凑但高度结构化的 RLWE 构造之间的折中。
+    \item \textbf{第三代：模 LWE}。它在两种构造之间折中：一边是规模大但简单的 LWE 构造，一边是紧凑但高度结构化的 RLWE 构造。
 \end{itemize}
 
-因此，历史路径为：
+因此，历史脉络如下：
 
 \begin{center}
 \begin{tikzpicture}[node distance=9mm, every node/.style={font=\small}]
@@ -32,10 +32,10 @@
 
 \section{什么是模？}
 
-“模”（module）一词并不是随意的行话；它是一个精确的代数结构，而 Kyber 的秘密就位于其中。它推广了第~\ref{ch:linalg}~章的向量空间，允许标量来自环而不是域。
+“模”（module）一词不是随口的行话，而是一种精确的代数结构，Kyber 的秘密就位于这样的结构中。它推广了第~\ref{ch:linalg}~章的向量空间：让标量取自环，而不是域。
 
 \begin{definition}[环上的模]
-设 $R$ 是一个具有单位元 $1$ 的交换环。一个（左）\emph{$R$-模}是一个阿贝尔群 $(M,+)$，连同一个标量乘法 $R\times M\to M$（记作 $(r,m)\mapsto rm$），使得对所有 $r,s\in R$ 和 $x,y\in M$ 有：
+设 $R$ 是有单位元 $1$ 的交换环。（左）\emph{$R$-模}是指阿贝尔群 $(M,+)$ 连同标量乘法 $R\times M\to M$（记作 $(r,m)\mapsto rm$），并且对所有 $r,s\in R$ 和 $x,y\in M$ 满足：
 \begin{enumerate}
   \item $r(x+y)=rx+ry$；
   \item $(r+s)x=rx+sx$；
@@ -44,16 +44,16 @@
 \end{enumerate}
 \end{definition}
 
-这些恰好就是把域换成环之后的向量空间公理。当 $R$ 是域时，$R$-模\emph{就是}向量空间；模是把“域”放宽为“环”所得到的严格更一般的对象。若干性质得以保留，而有一项便利之处丧失了。
+这些恰好就是把域换成环之后的向量空间公理。当 $R$ 是域时，$R$-模\emph{就是}向量空间；把“域”放宽为“环”，得到的模是严格更一般的对象。有几条性质得以保留，但也失去了一项便利。
 
 \begin{itemize}
-  \item \textbf{自由模与秩。}集合 $R^{k}=\{(m_1,\dots,m_k):m_i\in R\}$ 在逐分量运算下是一个 $R$-模，称为\emph{秩为 $k$ 的自由模}。与向量空间一样，它有一组基——标准单位向量 $e_1,\dots,e_k$——因此每个元素都能唯一地表示为它们的 $R$-组合。Kyber 的秘密空间恰好就是自由模 $R_q^{k}$。
-  \item \textbf{矩阵作为同态作用。}矩阵 $A\in R^{k\times k}$ 定义了一个 $R$-线性映射 $R^{k}\to R^{k}$，$\mathbf{x}\mapsto A\mathbf{x}$，称为\emph{$R$-模同态}。模 LWE 映射 $\mathbf{s}\mapsto A\mathbf{s}$ 就是其中之一。
-  \item \textbf{子模与理想。}子模是子空间的类比；把 $R$ 看作自身上的模时，其子模恰好就是它的\emph{理想}（第~\ref{ch:polyring}~章）——这就是为什么说 RLWE 建立在\emph{理想}格之上。
-  \item \textbf{丧失了什么。}在一般的环上，并非每个模都是自由的，也并非每个子模都有基——这是与向量空间的一个实质性区别。Kyber 通过在自由模 $R_q^{k}$ 中工作而完全避开了这一点。
+  \item \textbf{自由模与秩。}集合 $R^{k}=\{(m_1,\dots,m_k):m_i\in R\}$ 在逐分量运算下构成 $R$-模，称为\emph{秩为 $k$ 的自由模}。它和向量空间一样有一组基，即标准单位向量 $e_1,\dots,e_k$，因此每个元素都能唯一地写成它们的 $R$-组合。Kyber 的秘密空间正是自由模 $R_q^{k}$。
+  \item \textbf{矩阵充当同态。}矩阵 $A\in R^{k\times k}$ 定义了 $R$-线性映射 $R^{k}\to R^{k}$，$\mathbf{x}\mapsto A\mathbf{x}$，称为\emph{$R$-模同态}。模 LWE 映射 $\mathbf{s}\mapsto A\mathbf{s}$ 就是其中之一。
+  \item \textbf{子模与理想。}子模相当于子空间；把 $R$ 看作自身上的模时，它的子模恰好就是它的\emph{理想}（第~\ref{ch:polyring}~章）——这也是人们说 RLWE 建立在\emph{理想}格之上的原因。
+  \item \textbf{丧失了什么。}在一般的环上，并非每个模都是自由的，也并非每个子模都有基——这是与向量空间的实质区别。Kyber 只在自由模 $R_q^{k}$ 中工作，从而完全避开了这个问题。
 \end{itemize}
 
-精确地命名了这一结构之后，三代演进就成了关于\emph{秘密位于哪个模中}的陈述：
+给这一结构取了精确的名称之后，三代演进就可以归结为\emph{秘密位于哪个模中}：
 \[
 \underbrace{s\in\mathbb{Z}_q^{n}}_{\text{LWE}}
 \qquad
@@ -61,11 +61,11 @@
 \qquad
 \underbrace{\mathbf{s}\in R_q^{k}}_{\text{Module-LWE}}.
 \]
-LWE 使用域元素组成的向量；RLWE 使用单个环元素；模 LWE 使用环 $R_q$ 上长度为 $k$ 的向量——一个秩为 $k$ 的自由模。
+LWE 使用域元素组成的向量；RLWE 使用单个环元素；模 LWE 使用环 $R_q$ 上长度为 $k$ 的向量——也就是秩为 $k$ 的自由模。
 
 \section{Kyber 的秘密}
 
-在 ML-KEM（Kyber）中，秘密不是单个多项式，而是一个多项式向量。安全级别决定了该向量的维数。
+ML-KEM（Kyber）的秘密不是单个多项式，而是多项式向量，向量的维数由安全级别决定。
 
 \begin{itemize}
     \item Kyber512 使用 $k=2$。
@@ -73,13 +73,13 @@ LWE 使用域元素组成的向量；RLWE 使用单个环元素；模 LWE 使用
     \item Kyber1024 使用 $k=4$。
 \end{itemize}
 
-因此，安全级别与模的大小相关联。
+因此，安全级别与模的大小挂钩。
 
 \section{为什么矩阵又回来了？}
 
-乍看之下，人们会惊讶于在 Kyber 中再次看到矩阵。但这个矩阵并不是整数上的大型随机矩阵，其元素是多项式。
+初次看到 Kyber 中又出现矩阵，人们往往感到意外。但这个矩阵并不是整数上的大型随机矩阵，它的元素是多项式。
 
-例如，对于 $k=2$，我们可以有
+例如，$k=2$ 时可以有
 \[
 A =
 \begin{bmatrix}
@@ -88,16 +88,16 @@ A =
 \end{bmatrix}.
 \]
 
-每个元素都是环 $R_q$ 中的一个多项式。这个对象仍然是矩阵，但矩阵元素现在是环元素，而不是普通的数。
+每个元素都是环 $R_q$ 中的多项式。它仍然是矩阵，只是元素变成了环元素，而不再是普通的数。
 
 \section{Kyber 公钥生成}
 
-公钥生成在思想上与 LWE 非常相似。我们选取一个秘密向量 $\mathbf{s}$、一个噪声向量 $\mathbf{e}$ 以及一个多项式矩阵 $A$，然后计算
+公钥生成的思路与 LWE 非常相似：选取秘密向量 $\mathbf{s}$、噪声向量 $\mathbf{e}$ 和多项式矩阵 $A$，然后计算
 \[
 \mathbf{t} = A\mathbf{s} + \mathbf{e}.
 \]
 
-这与 LWE 的支配思想完全相同，只是标量现在变成了环元素。下图针对最小情形 $k=2$ 具体展示了 $A$ 与 $\mathbf{s}$ 的形状（下标从 $0$ 到 $k-1$，与下面的 Sage 代码一致）。
+其背后的思想与 LWE 完全相同，只是标量换成了环元素。下图以最小情形 $k=2$ 为例，具体画出了 $A$ 与 $\mathbf{s}$ 的形状（下标从 $0$ 到 $k-1$，与后面的 Sage 代码一致）。
 
 \begin{figure}[H]
 \centering
@@ -117,13 +117,13 @@ A =
   \node[fit=(s0)(s1), inner sep=6pt, draw=pqcgray, thick] (sbox) {};
   \node[pqcorange, font=\small] at ($(sbox.south)+(0,-0.5)$) {$\mathbf{s} \in R_q^{2}$};
 \end{tikzpicture}
-\caption{$k=2$ 时模结构的具体形态：公开矩阵 $A \in R_q^{2\times2}$（蓝色，左）有四个元素 $a_{00}(x),a_{01}(x),a_{10}(x),a_{11}(x)$，每个都是 $R_q$ 中的完整多项式；秘密 $\mathbf{s}=(s_0(x),s_1(x))$（橙色，右）是由这样的多项式组成的长度为 $2$ 的向量。与前面的“秘密对象”一栏对照：普通 LWE 会在每个方框中放一个标量，而 RLWE 会把整幅图压缩成仅一个方框。}
+\caption{$k=2$ 时模结构的具体形态：公开矩阵 $A \in R_q^{2\times2}$（蓝色，左）有四个元素 $a_{00}(x),a_{01}(x),a_{10}(x),a_{11}(x)$，每个都是 $R_q$ 中的完整多项式；秘密 $\mathbf{s}=(s_0(x),s_1(x))$（橙色，右）是由这样的多项式组成、长度为 $2$ 的向量。与前面的“秘密对象”一栏对照：普通 LWE 会在每个方框里放一个标量，RLWE 则会把整幅图压缩成一个方框。}
 \label{fig:mlwe-module-structure}
 \end{figure}
 
 \section{为什么这比普通 LWE 更好？}
 
-我们可以比较这三种设计。
+下面比较这三种设计。
 
 \begin{itemize}
     \item \textbf{LWE}：矩阵巨大，公钥很大。
@@ -131,11 +131,11 @@ A =
     \item \textbf{模 LWE}：矩阵小，元素是多项式，在紧凑性与灵活性之间取得了非常好的折中。
 \end{itemize}
 
-换言之，模 LWE 使用一个小的多项式矩阵，而不是一个巨大的整数矩阵或单个大多项式。
+换句话说，模 LWE 用的是小型多项式矩阵，而不是巨大的整数矩阵，也不是单个大多项式。
 
 \section{用 Sage 构造一个玩具版模}
 
-我们可以在 Sage 中构造一个非常小的玩具版示例。首先定义环。
+可以在 Sage 中构造一个非常小的玩具版示例。先定义环。
 
 \begin{lstlisting}[language=Python]
 q = 17
@@ -176,28 +176,28 @@ t = A * s + e
 print(t)
 \end{lstlisting}
 
-这具有模 LWE 样本的代数形状。公开矩阵是均匀分布的，而秘密和误差使用小系数；它仍然只是一个玩具版示例，而不是 FIPS 203 的采样器。
+结果在代数形状上就是模 LWE 样本。公开矩阵服从均匀分布，秘密和误差则用小系数；不过这仍只是玩具版示例，并不是 FIPS 203 的采样器。
 
 \section{模 LWE 问题}
 
-有了模结构，模 LWE 就是把第~\ref{ch:lwe}~章的 LWE 分布中的标量从 $\mathbb{Z}_q$ 提升到环 $R_q$ 而得到的分布。
+有了模结构，把第~\ref{ch:lwe}~章 LWE 分布中的标量从 $\mathbb{Z}_q$ 提升到环 $R_q$，就得到模 LWE。
 
 \begin{definition}[模 LWE]
 固定环 $R_q=\mathbb{Z}_q[x]/(x^n+1)$、模秩 $k$，以及 $R_q$ 上集中于小元素的误差分布 $\chi$。对于秘密 $\mathbf{s}\in R_q^{k}$，\emph{模 LWE 分布}输出
 \[
 (\mathbf{a},\,b),\qquad \mathbf{a}\leftarrow R_q^{k}\ \text{uniform},\quad e\leftarrow\chi,\quad b=\langle \mathbf{a},\mathbf{s}\rangle + e\in R_q.
 \]
-把 $m$ 个样本作为 $A\in R_q^{m\times k}$ 的行堆叠起来，便得到矩阵形式 $(A,\ \mathbf{t}=A\mathbf{s}+\mathbf{e})$。\emph{搜索 MLWE} 是要恢复 $\mathbf{s}$；\emph{判定 MLWE} 是要区分 $(A,\,A\mathbf{s}+\mathbf{e})$ 与均匀的二元组 $(A,\,\mathbf{u})$。
+把 $m$ 个样本作为行堆成 $A\in R_q^{m\times k}$，便得到矩阵形式 $(A,\ \mathbf{t}=A\mathbf{s}+\mathbf{e})$。\emph{搜索 MLWE} 是要恢复 $\mathbf{s}$；\emph{判定 MLWE} 是要区分 $(A,\,A\mathbf{s}+\mathbf{e})$ 与均匀的二元组 $(A,\,\mathbf{u})$。
 \end{definition}
 
-有两个特殊情形界定了这一定义的两端：$k=1$ 即为 RLWE（单个环元素），而 $n=1$ 且 $R_q=\mathbb{Z}_q$ 则还原为普通 LWE。模 LWE 在二者之间插值，并继承了与 LWE 同类的最坏情形困难性保证：在平均情形下求解它至少与\emph{模}格上的标准问题一样困难~\cite{langlois2015}。这两个参数对安全性的作用并不等价。2026 年 11 月报告的针对结构化格的量子攻击随环的次数 $n$ 增大而加速，但 ML-KEM 和 ML-DSA 固定 $n=256$，通过增大秩 $k$ 来提高安全性，因此对它们最小的参数集，该攻击所需的量子运算远超 $2^{1000}$ 次~\cite{cirg2026}。审阅者仍建议在应用可承受的范围内选用最高的安全级别，并与基于不同数学基础的方案组成混合；包括 Anthropic 和 OpenAI 在内的八家公司也敦促尽快推进迁移~\cite{jointpqc2026}。在 Kyber 中矩阵是方阵（$m=k$），从而得到紧凑形式
+这一定义的两端是两个特殊情形：$k=1$ 就是 RLWE（单个环元素），$n=1$ 且 $R_q=\mathbb{Z}_q$ 则退化为普通 LWE。模 LWE 介于二者之间，并继承了与 LWE 同类的最坏情形困难性保证：在平均情形下求解它，至少与求解\emph{模}格上的标准问题一样困难~\cite{langlois2015}。这两个参数对安全性的作用并不等价。2026 年 11 月报告的针对结构化格的量子攻击，会随环的次数 $n$ 增大而变快；但 ML-KEM 和 ML-DSA 固定 $n=256$，靠增大秩 $k$ 来提高安全性，因此针对它们最小的参数集，该攻击需要远超 $2^{1000}$ 次量子运算~\cite{cirg2026}。审阅者仍建议在应用能承受的范围内选用最高安全级别，并与基于不同数学基础的方案组成混合方案；包括 Anthropic 和 OpenAI 在内的八家公司也敦促继续推进并加快迁移~\cite{jointpqc2026}。Kyber 中的矩阵是方阵（$m=k$），由此得到紧凑形式
 \[
 \mathbf{t} = A\mathbf{s} + \mathbf{e}, \qquad A\in R_q^{k\times k},\ \ \mathbf{s},\mathbf{e}\in R_q^{k}.
 \]
 
 \section{为什么模 LWE 被视为一种折中}
 
-许多人误以为模 LWE 因为使用了更多的结构，所以单纯地“更好”。这不是正确的理解。真正的要点在于，模 LWE 削弱了纯 RLWE 最强的代数结构，同时保留了其效率优势。换言之，它在以下几者之间进行权衡：
+许多人误以为，模 LWE 用了更多结构，所以就简单地“更好”。这种理解并不正确。真正的要点是：模 LWE 削弱了纯 RLWE 中最强的代数结构，同时保留了它的效率优势。换句话说，它在以下几者之间权衡：
 
 \begin{itemize}
     \item 普通 LWE 的巨大规模，
@@ -209,7 +209,7 @@ print(t)
 
 \section{为什么 Kyber 的参数是 $k=2,3,4$}
 
-取值 $k=2,3,4$ 对应模的不同维数，恰好就是 Kyber 的三个安全级别~\cite{kyber2018,langlois2015}。在实践中：
+$k=2,3,4$ 这三个取值对应模的不同维数，恰好就是 Kyber 的三个安全级别~\cite{kyber2018,langlois2015}。实践中：
 
 \begin{itemize}
     \item $k=2$ 给出 Kyber512，
@@ -217,11 +217,11 @@ print(t)
     \item $k=4$ 给出 Kyber1024。
 \end{itemize}
 
-增大 $k$ 会增大模的规模，从而提高安全级别。环的维数和模数保持不变，但标准化的 ML-KEM 参数集也使用了不同的参数元组：特别地，对于 ML-KEM-512、-768 和 -1024，$\eta_1$ 分别为 $3,2,2$，$(d_u,d_v)$ 分别为 $(10,4),(10,4),(11,5)$~\cite{fips203}。
+增大 $k$ 会扩大模的规模，从而提高安全级别。环的维数和模数保持不变，但各个标准化 ML-KEM 参数集还采用了不同的参数组：具体而言，ML-KEM-512、-768 和 -1024 的 $\eta_1$ 分别为 $3,2,2$，$(d_u,d_v)$ 分别为 $(10,4),(10,4),(11,5)$~\cite{fips203}。
 
 \section{一个完整的玩具版 MLWE 实验}
 
-一个有益的练习是完整地实现一个玩具版 MLWE。
+完整实现一个玩具版 MLWE，是很有益的练习。
 
 \begin{enumerate}
     \item 定义环 $R_q$。
@@ -232,7 +232,7 @@ print(t)
     \item 打印结果并考察其结构。
 \end{enumerate}
 
-这能让人切实理解为什么 Kyber 可以看作 LWE 的一种结构化推广。用伪代码写出，并沿用上面 Sage 代码中的名称 $A$、$\mathbf{s}$、$\mathbf{e}$、$\mathbf{t}$，同样的六个步骤即为算法~\ref{alg:mlwe-sample}。
+通过这个练习，可以切实理解为什么能把 Kyber 看作 LWE 的结构化推广。把同样的六个步骤写成伪代码，并沿用上面 Sage 代码中的名称 $A$、$\mathbf{s}$、$\mathbf{e}$、$\mathbf{t}$，就得到算法~\ref{alg:mlwe-sample}。
 
 \begin{algorithm}[H]
 \caption{模 LWE 样本生成}
@@ -248,11 +248,11 @@ print(t)
 \end{algorithmic}
 \end{algorithm}
 
-实际的 ML-KEM 具有这种算法形状，其中 $n=256$、$k=2,3,4$，但各标准化参数集之间的差异不止在于 $k$；它们的采样参数和压缩参数在 FIPS~203 中规定。
+实际的 ML-KEM 正是这种算法形状，取 $n=256$、$k=2,3,4$；但各标准化参数集的差别不只在 $k$，它们的采样参数和压缩参数由 FIPS~203 规定。
 
 \section{小结}
 
-关键的教训是：模 LWE 并不只是“带有更多多项式的 LWE”。它是两个极端之间的中间地带：
+本章的关键结论是：模 LWE 并不只是“多用了几个多项式的 LWE”，而是两个极端之间的中间地带：
 
 \begin{table}[h]
 \centering
@@ -269,6 +269,6 @@ RLWE & $R_q$ 上的单个多项式 & 紧凑快速，但高度结构化 \\
 \end{tabular}
 \end{table}
 
-重要的洞见在于，Kyber 并不只是换了个名字的 RLWE。它是同一带噪声线性结构的模版本，其组织方式在保持强安全假设的同时带来了实用的效率。
+要点在于，Kyber 并不只是换了个名字的 RLWE。它是同一种带噪声线性结构的模版本，这种组织方式既保留了强安全假设，又带来了实用的效率。
 
 \printbibliography[heading=chapterrefs]
