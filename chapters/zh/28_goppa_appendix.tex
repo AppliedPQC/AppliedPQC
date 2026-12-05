@@ -50,7 +50,7 @@ g(\alpha_1)^{-1} & & \\
 \end{pmatrix}}_{\text{diagonal}}
 \;\in\; \mathbb{F}_{2^m}^{\,t\times n}.
 \]
-向量 $c$ 属于 $\Gamma(L,g)$ 当且仅当 $H c^{\top}=0$。这是一个\emph{交错码}（alternant code）的校验关系，而 Goppa 码是其重要的特例。
+向量 $c$ 属于 $\Gamma(L,g)$ 当且仅当 $H c^{\top}=0$。这是一个\emph{交替码}（alternant code）的校验关系，而 Goppa 码是其重要的特例。
 
 为了得到\emph{二元}校验矩阵，将 $H$ 的每个元素替换为由 $m$ 个比特构成的列，即该元素在 $\mathbb{F}_{2^m}$ 的一组固定 $\mathbb{F}_2$ 基下的坐标。这将 $\mathbb{F}_{2^m}$ 上的 $t\times n$ 矩阵扩展为 $\mathbb{F}_2$ 上的 $(mt)\times n$ 矩阵。它的行可能线性相关，因此维数满足
 \[
@@ -61,7 +61,7 @@ k \;=\; \dim \Gamma(L,g) \;\ge\; n - m t .
 \section{最小距离：为什么二元码能纠正 \texorpdfstring{$t$}{t} 个错误}
 \label{sec:goppa-distance}
 
-使用 $t$ 次多项式的一般交错码只能保证 $d \ge t+1$，从而只能纠正 $\lfloor t/2\rfloor$ 个错误。只要 $g$ 无平方因子，二元 Goppa 码就能做到两倍之好。
+使用 $t$ 次多项式的一般交替码只能保证 $d \ge t+1$，从而只能纠正 $\lfloor t/2\rfloor$ 个错误。只要 $g$ 无平方因子，二元 Goppa 码就能做到两倍之好。
 
 \begin{proposition}[二元 Goppa 码的距离加倍]
 \label{prop:goppa-double}
@@ -81,7 +81,7 @@ k \;=\; \dim \Gamma(L,g) \;\ge\; n - m t .
 \[
 g \mid B^2 \iff g \mid B \iff g^2 \mid B^2=\sigma_c',
 \]
-所以 $g\mid\sigma_c' \Leftrightarrow g^2\mid\sigma_c'$，即 $\Gamma(L,g)=\Gamma(L,g^2)$。右侧的码是多项式次数为 $2t$ 的交错码，从而 $d\ge 2t+1$。
+所以 $g\mid\sigma_c' \Leftrightarrow g^2\mid\sigma_c'$，即 $\Gamma(L,g)=\Gamma(L,g^2)$。右侧的码是多项式次数为 $2t$ 的交替码，从而 $d\ge 2t+1$。
 \end{proof}
 
 使用二元码字的全部意义就在于这种免费的加倍：一个 $t$ 次的 Goppa 多项式换来了设计距离为 $2t+1$ 的纠错能力。
@@ -103,7 +103,7 @@ g \mid B^2 \iff g \mid B \iff g^2 \mid B^2=\sigma_c',
 \State $T(x) \gets S(x)^{-1} \bmod g(x)$
 \State $R(x) \gets \sqrt{\,T(x)+x\,} \bmod g(x)$ \Comment{域 $\mathbb{F}_{2^m}[x]/(g)$ 中唯一的平方根}
 \State 求 $a(x),b(x)$，使得 $a \equiv R\,b \pmod{g}$，\ $\deg a\le\lfloor t/2\rfloor$，\ $\deg b\le\lfloor (t-1)/2\rfloor$
-\Statex \hfill\Comment{对 $g$ 和 $R$ 运行一次截断的扩展 Euclid 算法}
+\Statex \hfill\Comment{对 $g$ 和 $R$ 运行一次截断的扩展欧几里得算法}
 \State $\sigma(x) \gets a(x)^2 + x\,b(x)^2$ \Comment{错误定位多项式}
 \State $E \gets \{\, j : \sigma(\alpha_j)=0 \,\}$ \Comment{$\sigma$ 在 $L$ 中的根}
 \State \Return 满足 $e_j=1$ 当且仅当 $j\in E$ 的 $e$
@@ -114,10 +114,10 @@ g \mid B^2 \iff g \mid B \iff g^2 \mid B^2=\sigma_c',
 
 \begin{itemize}
   \item \textbf{分解 $\sigma=a^2+x\,b^2$。}$\mathbb{F}_{2^m}$ 上的任何多项式都可以分为偶数次部分和奇数次部分；偶数次部分是完全平方 $a^2$，而奇数次部分是 $x$ 乘以一个完全平方，即 $x\,b^2$。求导得 $(a^2)'=0$ 且 $(x b^2)'=b^2$，因此 $\sigma'=b^2$。
-  \item \textbf{关键方程。}由于 $S=\sigma'/\sigma \bmod g$，我们有 $\sigma'\equiv \sigma S$，即 $b^2\equiv(a^2+xb^2)S \pmod g$。两边乘以 $T=S^{-1}$ 并整理，得到 $a^2\equiv b^2\,(T+x)\pmod g$。取平方根 $R=\sqrt{T+x}$，便将其化为形似线性的同余式 $a\equiv R\,b\pmod g$，扩展 Euclid 算法可以求出满足所需小次数要求的一对解。
+  \item \textbf{关键方程。}由于 $S=\sigma'/\sigma \bmod g$，我们有 $\sigma'\equiv \sigma S$，即 $b^2\equiv(a^2+xb^2)S \pmod g$。两边乘以 $T=S^{-1}$ 并整理，得到 $a^2\equiv b^2\,(T+x)\pmod g$。取平方根 $R=\sqrt{T+x}$，便将其化为形似线性的同余式 $a\equiv R\,b\pmod g$，扩展欧几里得算法可以求出满足所需小次数要求的一对解。
 \end{itemize}
 
-一旦知道了 $\sigma$，在每个 $\alpha_j$ 处对其求值（即 \emph{Chien 搜索}）便能定位错误，而在 $\mathbb{F}_2$ 上纠正错误只是一次比特翻转。其代价主要由扩展 Euclid 步骤和求根搜索决定，在使用快速算术时二者都是关于 $n$ 的拟线性复杂度；这就是正文所援引的“高效译码器 $\mathcal{D}_g$”。
+一旦知道了 $\sigma$，在每个 $\alpha_j$ 处对其求值（即 \emph{Chien 搜索}）便能定位错误，而在 $\mathbb{F}_2$ 上纠正错误只是一次比特翻转。其代价主要由扩展欧几里得步骤和求根搜索决定，在使用快速算术时二者都是关于 $n$ 的拟线性复杂度；这就是正文所援引的“高效译码器 $\mathcal{D}_g$”。
 
 \section{用 SageMath 构造}
 
@@ -175,7 +175,7 @@ print(C.dimension(), n - g.degree() * F.degree())   # k  vs  n - m t
 Ghoshal、Ishai、Jain 和 Sun~\cite{gijs2026}以一个比这一场景更具一般性的思想越过了这道壁垒。将\emph{求值}替换为 \emph{Hasse 射}（Hasse jet）——即多项式的值连同其所有阶数小于 $s$ 的 Hasse 导数。于是每个坐标提供 $s$ 个 Hermite 插值约束而不是一个，迫使结构显现的条件也随之减弱，即从
 \[
 n > dD
-\qquad\text{to}\qquad
+\qquad\text{变为}\qquad
 s(n-1) > dD ,
 \]
 其中 $D$ 是外围 GRS 码的次数，$d$ 是检验次数。所需的坐标数从大约 $dD$ 降到大约 $dD/s$，这恰恰使得该检验在平方码已经饱和的参数范围内仍能奏效。

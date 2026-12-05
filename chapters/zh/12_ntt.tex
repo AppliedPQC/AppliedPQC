@@ -160,7 +160,7 @@ FIPS~203 的 \texttt{MultiplyNTTs} 对 128 个坐标对中的每一对施加这�
 \begin{algorithmic}[1]
 \Require NTT 表示 $\hat f,\hat g\in\mathbb{Z}_q^{256}$
 \Ensure $\hat h=\hat f\times_{T_q}\hat g$
-\For{$i=0$ to $127$}
+\For{$i=0$ 到 $127$}
   \State $\gamma\gets\zeta^{2\operatorname{BitRev}_7(i)+1}$
   \State $\hat h_{2i}\gets \hat f_{2i}\hat g_{2i}+\gamma\hat f_{2i+1}\hat g_{2i+1}\pmod q$
   \State $\hat h_{2i+1}\gets \hat f_{2i}\hat g_{2i+1}+\hat f_{2i+1}\hat g_{2i}\pmod q$

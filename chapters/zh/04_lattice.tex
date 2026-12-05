@@ -2,7 +2,7 @@
 \chapter{格}
 \label{ch:lattice}
 
-\section{本章的意义}
+\section{本章为何重要}
 本章是整门课程中最重要的章节之一。如果说前面几章介绍了向量、矩阵和多项式环，那么本章要解释的是使后量子密码成为可能的那个几何对象：格（lattice）。格是 LWE、RLWE、Kyber、Dilithium 以及许多其他现代构造背后的核心结构。
 
 \section{学习目标}
@@ -87,7 +87,7 @@ L(B) = \left\{ \sum_{i=1}^{n} z_i b_i \;:\; z_i \in \mathbb{Z} \right\}
 \Require 基 $b_1,\dots,b_n \in \mathbb{Z}^n$；系数界 $N \in \mathbb{Z}_{>0}$
 \Ensure 所有满足 $|z_i| \le N$ 的格点 $\sum_i z_i b_i$ 构成的集合 $S$
 \State $S \gets \emptyset$
-\For{each $(z_1,\dots,z_n) \in \{-N,\dots,N\}^n$}
+\For{每个 $(z_1,\dots,z_n) \in \{-N,\dots,N\}^n$}
     \State $v \gets \sum_{i=1}^{n} z_i \, b_i$
     \State $S \gets S \cup \{v\}$
 \EndFor

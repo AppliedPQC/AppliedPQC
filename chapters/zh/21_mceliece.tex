@@ -78,7 +78,7 @@ Classic McEliece 用一个\hyperref[app:goppa]{\textbf{二元 Goppa 码}}构建�
   \item 它是一个 $[n,k]$ 线性码，具有生成矩阵 $G$，其选取使之能够纠正 $t$ 个错误；
   \item 它配有一个\emph{高效的} $t$ 错误译码算法 $\mathcal{D}_g$（Patterson 算法），该算法接受任何与某个码字距离不超过 $t$ 的字，并返回该码字和错误。
 \end{itemize}
-Goppa 码在这里担当主力有一个特定的原因：经过四十年的审视，被打乱的 Goppa 码仍然无法通过任何已知的高效检验与随机线性码区分开来。其他看起来同样有前途的码族（例如某些代数码）后来被证明会泄露其结构，并被攻破。Goppa 码则经受住了考验。
+Goppa 码在这里担当主力有一个特定的原因：经过四十年的审视，被扰乱的 Goppa 码仍然无法通过任何已知的高效检验与随机线性码区分开来。其他看起来同样有前途的码族（例如某些代数码）后来被证明会泄露其结构，并被攻破。Goppa 码则经受住了考验。
 
 \paragraph{伪装。}
 两个秘密成分隐藏了结构：
@@ -107,7 +107,7 @@ G' = S\,G\,P .
   \node[font=\scriptsize, pqcorange, below=7mm of pub, align=center]
     {random-looking:\\ decoding is hard};
 \end{tikzpicture}
-\caption{作为伪装的陷门。一个结构化的 Goppa 码——秘密译码器 $\mathcal{D}_g$ 可以纠正其至多 $t$ 个错误——被一个可逆矩阵 $S$ 和一个坐标置换 $P$ 打乱成一个看起来像随机码的公开矩阵 $G'$。任何人都可以针对 $G'$ 进行\emph{加密}——取一个码字并加上一个重量为 $t$ 的错误——但只有掌握 $S$、$P$ 和 $\mathcal{D}_g$ 的人才能剥去伪装并\emph{译码}。其他所有人面对的都是随机码的校验子译码问题。}
+\caption{作为伪装的陷门。一个结构化的 Goppa 码——秘密译码器 $\mathcal{D}_g$ 可以纠正其至多 $t$ 个错误——被一个可逆矩阵 $S$ 和一个坐标置换 $P$ 扰乱成一个看起来像随机码的公开矩阵 $G'$。任何人都可以针对 $G'$ 进行\emph{加密}——取一个码字并加上一个重量为 $t$ 的错误——但只有掌握 $S$、$P$ 和 $\mathcal{D}_g$ 的人才能剥去伪装并\emph{译码}。其他所有人面对的都是随机码的校验子译码问题。}
 \label{fig:mceliece-disguise}
 \end{figure}
 
