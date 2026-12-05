@@ -77,7 +77,7 @@ Classic McEliece builds its secret from a \hyperref[app:goppa]{\textbf{binary Go
   \item it is an $[n,k]$ linear code, with a generator matrix $G$, chosen so that it can correct $t$ errors;
   \item it comes with an \emph{efficient} $t$-error decoding algorithm $\mathcal{D}_g$ (Patterson's algorithm), which takes any word within distance $t$ of a codeword and returns the codeword and the error.
 \end{itemize}
-Goppa codes are the workhorse here for a specific reason: after four decades of scrutiny, a scrambled Goppa code still cannot be told apart from a random linear code by any known efficient test. Other code families that looked equally promising (for instance, certain algebraic codes) were later shown to leak their structure and were broken. Goppa codes have held.
+Goppa codes are the workhorse here for a specific reason: after four decades of scrutiny, nobody has turned the structure hidden in a scrambled Goppa code into a way to decode it or to recover the key. Other code families that looked equally promising (for instance, certain algebraic codes) were later shown to leak their structure and were broken. Goppa codes have held in that sense, although, as discussed later in this chapter, a scrambled Goppa code can now be told apart from a random one.
 
 \paragraph{The disguise.}
 Two secret ingredients hide the structure:
@@ -275,7 +275,7 @@ Code-based cryptography rests on a hard problem wholly separate from lattices: d
   \item it buys unusually strong \textbf{conservatism} -- forty-eight years without a decryption or key-recovery attack -- at the cost of a very large public key, while keeping ciphertexts tiny.
 \end{itemize}
 
-That last claim needs its qualifier stated rather than assumed. What has never fallen is the hardness of \emph{decoding}. What has fallen, since this book's first edition would have been written, is the claim that the public key is indistinguishable from a random matrix: a quasipolynomial distinguisher now covers every parameter set (Section~\ref{sec:goppa-distinguishers}). Nothing about the scheme's operation changes; what changes is which of the two assumptions you are entitled to lean on.
+That last claim needs its qualifier stated rather than assumed. What has never fallen is the hardness of \emph{decoding}. What has fallen since 2023 is the claim that the public key is indistinguishable from a random matrix: a quasipolynomial distinguisher now covers every parameter set (Section~\ref{sec:goppa-distinguishers}). Nothing about the scheme's operation changes; what changes is which of the two assumptions you are entitled to lean on.
 
 The lesson beyond the mechanics is that ``post-quantum'' is not a single idea but a portfolio of independent bets. Classic McEliece is the code-based family's oldest and most cautious member, decoding disguised as a random code. The next chapter, on HQC, takes a different route through the same code-based territory: rather than hiding a strongly structured Goppa code, it builds security on the hardness of decoding \emph{quasi-cyclic} codes, trading Classic McEliece's giant keys for something far more compact -- and, in doing so, became the code-based scheme NIST chose to standardize.
 
